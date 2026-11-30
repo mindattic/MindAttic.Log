@@ -94,6 +94,11 @@ Status is **built** (closed ticket, with evidence) or **MS-n**: the milestone in
 - **M.LOGS-T45** — MS-50. As a maintainer, `BIBLE.md` describes the store registry, the SQL Server store, the
   per-store readers and the migrator, and its one-backend promise matches the two stores.
 
+### Added by MAT-T477 (owner stories and cross-repo links)
+- **E M.LOGS-T58 Logs are searchable** (MS-168 Log 5.0: searchable logs; priority 700)
+  - F M.LOGS-T59 Search and issue grouping / S M.LOGS-T60 Find and group failures (requires the 4.0.0 package M.LOGS-T42; Prose's PRS-T1407 requires it). Given the shared SQL Server log store, when I search by app, level or text, then matching lines return in seconds and identical errors appear as one issue with its count.
+  - F M.LOGS-T61 Polish and release 5.0 / S M.LOGS-T62 Log 5.0 released
+
 ## 5. Non-functional requirements
 - .NET 9 and 10; SQLite (WAL) and SQL Server; no dependency on MindAttic.Vault (the host computes `DbPath`).
 - A logging failure never propagates into the host (M.LOGS-LAW-3).
@@ -112,3 +117,4 @@ Platform concerns it uses (`docs/ECOSYSTEM.md`): settings and paths — **MindAt
 |---|---|---|
 | 2026-11-30 | Specification written from the BIBLE, charter, overview, code and ticket history; 4.0 is the finished library | MAT-T397 |
 | 2026-11-30 | MAT-T462 source-to-sea pass: 3 renamed, 0 buckets, 1 requires added, 0 platform re-points | MAT-T465 |
+| 2026-11-30 | MAT-T477 owner story for Prose | MAT-T477 |
