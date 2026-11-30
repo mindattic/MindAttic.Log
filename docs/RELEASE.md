@@ -32,6 +32,7 @@ The one logging pipeline for every MindAttic app: a strict schema written throug
 | 800 | M.LOGS-T41 4.0 release and docs | 4.0.0 packed; BIBLE and MIGRATION current | M.LOGS-T42 Package 4.0.0 (890: M.LOGS-T43), M.LOGS-T44 Docs current (880: M.LOGS-T8, M.LOGS-T45) |
 
 ## 5. Out of scope (not before this milestone)
+Permanent exclusions are listed in `docs/SPEC.md` §2.2 (Never in the product); the whole product, built and planned, is in `docs/SPEC.md`.
 - A log aggregation server or ingestion API.
 - `MindAttic.Log.Issues` (LogIssue-style triage over raw logs).
 - Moving the ~20 consumers from 3.0.0 to 4.0.0 — their own repos' work.
@@ -47,3 +48,4 @@ The one logging pipeline for every MindAttic app: a strict schema written throug
   answered, plurality quorum reached, consensus 1.0, no dissent.
 - Triage: 9 open → done 1 (T12), duplicate 0, wont-do 5 (T4, T7, T10, T11, T34), kept 3 (T5, T6, T8),
   new tasks 2 (T43, T45).
+- 2026-11-30 — MAT-T360 consolidation: 11 open → done 0, superseded 0, wont-do 0, kept 11; spec: built 11, active 5, next milestones 0 stories. MS-50 is the finished product.

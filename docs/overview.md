@@ -4,6 +4,10 @@ One strict logging schema for every MindAttic app, written to one standalone `Mi
 
 [![.NET](https://img.shields.io/badge/.NET-9.0%20and%2010.0-512BD4)](../MindAttic.Log/MindAttic.Log.csproj) [![C#](https://img.shields.io/badge/language-C%23-239120)](../MindAttic.Log) [![Version](https://img.shields.io/badge/version-3.0.0-blue)](../MindAttic.Log/MindAttic.Log.csproj) [![Tests](https://img.shields.io/badge/tests-NUnit-brightgreen)](../MindAttic.Log.Tests) [![License](https://img.shields.io/badge/license-MIT-green)](../LICENSE)
 
+## Scope
+
+The complete product, built and planned, is specified in [docs/SPEC.md](SPEC.md); the current finish line is [docs/RELEASE.md](RELEASE.md). MindAttic.Log 4.0 (MS-50) is the finished library: both stores released and the sink contract under test.
+
 ## Why
 
 Across the MindAttic ecosystem (see `docs/MIGRATION.md`), most apps already call `ILogger<T>` at their call sites but have no durable sink underneath — output goes nowhere, or to ad hoc `Console.Write*`/hand-rolled file writers that nobody can filter or query. MindAttic.Log replaces all of that with one package: apps keep calling `ILogger<T>`, and this library becomes the sink.
