@@ -210,13 +210,13 @@ updated: 2026-10-14
 | M.LOGS-T35 | 2026-11-24 | chore | closed | MindAttic.Log docs/MIGRATION.md lists MindAttic.Storage instead of MindAttic.Media | children done |
 | M.LOGS-T36 | 2026-11-24 | docs | closed | docs/MIGRATION.md (~line 69): the MindAttic.Media row becomes MindAttic.Storage (library + Azure variant) | d93f8f7 |
 | M.LOGS-T37 | 2026-11-26 | fix | closed | Reader category and search filters treat % and _ typed by the user as LIKE wildcards; escape them so the match is a literal substring | 95a79269052f42013b5f246f39134810cc567144 |
-| M.LOGS-T38 | 2026-11-27 | feature | open | Tests guard the rule that logging can never take the host app down, and that registration fails fast on bad options (portfolio reset, M.EXPT-T48) | — |
+| M.LOGS-T38 | 2026-11-27 | feature | open | Logging can never take the host app down, and misconfiguration fails fast at startup | — |
 | M.LOGS-T39 | 2026-11-27 | feature | open | Batching, flush timer, retention and never-throw behaviour of MindAtticSqliteSink are tested | — |
 | M.LOGS-T40 | 2026-11-27 | feature | open | WriteToMindAtticLog and AddMindAtticLog reject bad options and honour MinimumLevel end to end | — |
-| M.LOGS-T41 | 2026-11-27 | feature | open | Release the SQL Server store as 4.0.0 and bring the canon docs in line with it (portfolio reset, M.EXPT-T48) | — |
+| M.LOGS-T41 | 2026-11-27 | feature | open | Apps can log to one shared SQL Server store, shipped as MindAttic.Log 4.0 with docs that name every store and consumer | — |
 | M.LOGS-T42 | 2026-11-27 | feature | open | MindAttic.Log 4.0.0 on C:\LocalNuGet carries the SQL Server store | — |
 | M.LOGS-T43 | 2026-11-27 | chore | open | Bump MindAttic.Log to 4.0.0 (the SQL Server store, ILogStore registry and SQLite-to-SQL-Server migrator landed after 3.0.0 was packed: M.LOGS-T29..T32) and pack it with its snupkg to C:\LocalNuGet; docs/overview.md names the version | — |
-| M.LOGS-T44 | 2026-11-27 | feature | open | BIBLE.md and MIGRATION.md describe the shipped stores and every consuming app | — |
+| M.LOGS-T44 | 2026-11-27 | feature | open | The docs describe every shipped store and every consuming app | — |
 | M.LOGS-T45 | 2026-11-27 | docs | open | docs/BIBLE.md: describe the ILogStore/LogStoreRegistry seam, the optional shared SQL Server MindAttic.Log database (MindAtticSqlServerSink, selected by ConnectionString or Store), the Reader per-store readers and MigrateSqliteToSqlServerAsync, and adjust the one-backend promise and verified state to match | — |
 | M.LOGS-T46 | 2026-11-27 | feature | wont-do | MS-50 check #2 (exists) fails: MindAttic.Log.4.0.0.nupkg in C:\LocalNuGet | portfolio reset: covered by the milestone's own tasks; the check passes when they are done (steward does not re-propose a declined check ticket) |
 | M.LOGS-T47 | 2026-11-29 | feature | closed | Replace the README-rendered GitHub Page with a marketing brochure (.github/brochure.json, shared Agency generator, MAT-T356) | 51f6f4a |

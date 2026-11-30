@@ -10,6 +10,8 @@ status: living
 > in the tree. `docs/RELEASE.md` says which part of this the current milestone delivers.
 
 ## 1. Product definition
+In `docs/ECOSYSTEM.md` MindAttic.Log owns the **logging** concern: every app logs through it, and no app keeps its own log files.
+
 MindAttic.Log is the one logging pipeline for every MindAttic app. Apps keep calling `ILogger<T>`; the package
 writes every entry in one strict schema to that app's own `MindAttic.Log.db` (SQLite, WAL) under the Vault Logging
 root, or to the shared SQL Server `MindAttic.Log` database, and the WPF Log Reader discovers and browses every
@@ -71,7 +73,7 @@ Status is **built** (closed ticket, with evidence) or **MS-n**: the milestone in
 - **S1.4.1 3.0.0 on the local feed** — M.LOGS-T57 — built. As a consuming app, I reference 3.0.0 (with snupkg)
   from `C:\LocalNuGet`. Evidence: `C:\LocalNuGet\MindAttic.Log.3.0.0.nupkg`.
 
-### E2. Sink contract hardening — M.LOGS-T38 — MS-50
+### E2. Logging never takes an app down — M.LOGS-T38 — MS-50
 #### F2.1 SQLite sink resilience — M.LOGS-T39 — MS-50
 - **M.LOGS-T5** — MS-50. As a host app, the sink's batching, flush timer, retention and never-throw behaviour are
   under NUnit test. Acceptance: given the database becomes unwritable, when the app emits, flushes and disposes,
@@ -81,12 +83,12 @@ Status is **built** (closed ticket, with evidence) or **MS-n**: the milestone in
   `DbPath`/`Application` and honour `MinimumLevel` end to end. Acceptance: given `MinimumLevel` Warning, when an
   Information and a Warning are logged, then only the Warning row exists.
 
-### E3. 4.0 release and docs — M.LOGS-T41 — MS-50
+### E3. Shared SQL Server log store — M.LOGS-T41 — MS-50
 #### F3.1 Package 4.0.0 — M.LOGS-T42 — MS-50
 - **M.LOGS-T43** — MS-50. As a consuming app, MindAttic.Log 4.0.0 with its snupkg is on `C:\LocalNuGet` and carries
   the SQL Server store. Acceptance: given the feed, when an app references 4.0.0, then `ConnectionString` selects
   the SQL Server store.
-#### F3.2 Docs current — M.LOGS-T44 — MS-50
+#### F3.2 Docs name every store — M.LOGS-T44 — MS-50
 - **M.LOGS-T8** — MS-50. As a maintainer, `MIGRATION.md` lists every consuming app (IdiotProof, JobHunt,
   TaxRateCollector, Prose.Mcp, Tutor.Mcp included) with its logging status.
 - **M.LOGS-T45** — MS-50. As a maintainer, `BIBLE.md` describes the store registry, the SQL Server store, the
@@ -98,6 +100,7 @@ Status is **built** (closed ticket, with evidence) or **MS-n**: the milestone in
 - No credential in code or docs; connection strings come from the host's configuration.
 
 ## 6. Interfaces and dependencies
+Platform concerns it uses (`docs/ECOSYSTEM.md`): settings and paths — **MindAttic.Vault** (`VaultPaths.LoggingDbPath`). It is itself the platform owner of logging.
 - Consumers: Prose, Orchestrator, Tickets, Vault, Launcher, IdiotProof and about twenty more (docs/MIGRATION.md).
 - Uses Serilog, Microsoft.Data.Sqlite and Microsoft.Data.SqlClient. The host passes `VaultPaths.LoggingDbPath`.
 
@@ -108,3 +111,4 @@ Status is **built** (closed ticket, with evidence) or **MS-n**: the milestone in
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from the BIBLE, charter, overview, code and ticket history; 4.0 is the finished library | MAT-T397 |
+| 2026-11-30 | MAT-T462 source-to-sea pass: 3 renamed, 0 buckets, 1 requires added, 0 platform re-points | MAT-T465 |
