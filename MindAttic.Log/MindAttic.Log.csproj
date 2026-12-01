@@ -11,7 +11,10 @@
          standalone MindAttic.Log.db per app (see docs/BIBLE.md §1/§4). MindAtticLogOptions dropped
          Destination/SqlServerConnectionString/SqlitePath/FileDirectory/RetainedFileCount in favor of
          a single required DbPath + RetainedDays. -->
-    <Version>3.0.0</Version>
+    <!-- 4.0.0: the shared SQL Server store beside the per-app SQLite one (ILogStore registry, ConnectionString/Store
+         options), the SQLite-to-SQL-Server migrator, one batching base for both sinks, and a SQLite sink that never
+         throws at construction (M.LOGS-T43). -->
+    <Version>4.0.0</Version>
     <PackageId>MindAttic.Log</PackageId>
     <Title>MindAttic.Log</Title>
     <Authors>MindAttic</Authors>

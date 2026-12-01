@@ -2,7 +2,7 @@
 
 One strict logging schema for every MindAttic app, written to one standalone `MindAttic.Log.db` SQLite database per app, stored under MindAttic.Vault's shared roaming root rather than any one app's own data folder.
 
-[![.NET](https://img.shields.io/badge/.NET-9.0%20and%2010.0-512BD4)](../MindAttic.Log/MindAttic.Log.csproj) [![C#](https://img.shields.io/badge/language-C%23-239120)](../MindAttic.Log) [![Version](https://img.shields.io/badge/version-3.0.0-blue)](../MindAttic.Log/MindAttic.Log.csproj) [![Tests](https://img.shields.io/badge/tests-NUnit-brightgreen)](../MindAttic.Log.Tests) [![License](https://img.shields.io/badge/license-MIT-green)](../LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-9.0%20and%2010.0-512BD4)](../MindAttic.Log/MindAttic.Log.csproj) [![C#](https://img.shields.io/badge/language-C%23-239120)](../MindAttic.Log) [![Version](https://img.shields.io/badge/version-4.0.0-blue)](../MindAttic.Log/MindAttic.Log.csproj) [![Tests](https://img.shields.io/badge/tests-NUnit-brightgreen)](../MindAttic.Log.Tests) [![License](https://img.shields.io/badge/license-MIT-green)](../LICENSE)
 
 ## Scope
 
