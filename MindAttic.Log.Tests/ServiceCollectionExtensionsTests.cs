@@ -95,8 +95,7 @@ public class ServiceCollectionExtensionsTests
         var sink = new Stores.SqliteLogStore().CreateSink(new MindAtticLogOptions { Application = "MindAttic.Log.Tests", DbPath = dbPath, RetainedDays = 7 });
         try
         {
-            var field = typeof(Sinks.MindAtticSqliteSink).GetField("retainedDays", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            Assert.That(field?.GetValue(sink), Is.EqualTo(7));
+            Assert.That(((Sinks.BatchedLogSink)sink).RetainedDays, Is.EqualTo(7));
         }
         finally { (sink as IDisposable)?.Dispose(); }
     }
