@@ -5,8 +5,8 @@
 
   const LEVEL_NAMES = ["Verbose", "Debug", "Information", "Warning", "Error", "Fatal"];
 
-  let apps = []; // [{ store, appId, path, label, key }], from onApps — one entry per app per log store
-  let currentSource = null; // { store, appId, path, label, key }
+  let apps = []; // [{ key, store, appId, label }], from onApps (no path or connection string, M.LOGS-T73) — one entry per app per log store
+  let currentSource = null; // one of apps
 
   function post(action, payload) {
     window.chrome.webview.postMessage(Object.assign({ action }, payload || {}));
@@ -17,7 +17,7 @@
     if (!app) return;
     currentSource = app;
     document.getElementById("appSelect").value = key;
-    document.getElementById("sourceLabel").textContent = app.label ?? app.path;
+    document.getElementById("sourceLabel").textContent = app.label;
     post("selectApp", { appId: key });
     if (query) runQuery();
   }
@@ -63,7 +63,7 @@
       return;
     }
     document.getElementById("statusLabel").textContent = "Querying…";
-    post("query", { source: currentSource, filter: collectFilter() });
+    post("query", { sourceKey: currentSource.key, filter: collectFilter() });
   }
 
   function escapeHtml(s) {
@@ -108,7 +108,7 @@
         // The dropdown already shows apps[0], and re-picking the shown option fires no "change",
         // so without this a lone app (or a first run) could never be selected or queried.
         currentSource = apps[0];
-        document.getElementById("sourceLabel").textContent = apps[0].label ?? apps[0].path;
+        document.getElementById("sourceLabel").textContent = apps[0].label;
       }
     },
     onResults(entries) { renderRows(entries); },

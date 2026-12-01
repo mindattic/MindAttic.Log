@@ -19,6 +19,7 @@ public partial class MainWindow : Window
 
     private readonly LogQueryService queryService;
     private readonly ReaderSettingsStore settingsStore;
+    private IReadOnlyDictionary<string, LogSource> sourcesByKey = new Dictionary<string, LogSource>();
 
     public MainWindow()
     {
@@ -62,8 +63,12 @@ public partial class MainWindow : Window
             switch (action)
             {
                 case "ready":
-                    await PostAsync("onApps", await Task.Run(queryService.DiscoverApps));
-                    await PostAsync("onSettings", settingsStore.Load());
+                    // M.LOGS-T73: the page gets keys and labels, never a LogSource (whose Path is a
+                    // SQL Server connection string) nor the settings holding those strings.
+                    var (page, byKey) = ReaderPage.Project(await Task.Run(queryService.DiscoverApps));
+                    sourcesByKey = byKey;
+                    await PostAsync("onApps", page);
+                    await PostAsync("onSettings", ReaderPage.For(settingsStore.Load()));
                     break;
 
                 case "selectApp":
@@ -95,13 +100,11 @@ public partial class MainWindow : Window
 
     private async Task HandleQueryAsync(JsonNode msg)
     {
-        var sourceNode = msg["source"] ?? throw new InvalidOperationException("Missing 'source'.");
-        var source = new LogSource
-        {
-            Store = sourceNode["store"]?.GetValue<string>() ?? Stores.SqliteLogStore.StoreName,
-            AppId = sourceNode["appId"]!.GetValue<string>(),
-            Path = sourceNode["path"]!.GetValue<string>(),
-        };
+        // The page names a source only by the key the host gave it; where the store lives never
+        // comes from page script (M.LOGS-T73).
+        var key = msg["sourceKey"]?.GetValue<string>() ?? throw new InvalidOperationException("Missing 'sourceKey'.");
+        if (!sourcesByKey.TryGetValue(key, out var source))
+            throw new InvalidOperationException($"Unknown source '{key}'.");
         // BUG FIX: JsonNode.Deserialize<T>() throws on a null receiver rather than returning null,
         // so the "?? new LogFilter()" fallback below never actually ran for a missing "filter" key
         // — it looked defensive but wasn't. Caught by the outer try/catch either way (surfaced as
