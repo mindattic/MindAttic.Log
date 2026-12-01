@@ -21,6 +21,7 @@ namespace MindAttic.Log.Sinks;
 /// </summary>
 public sealed class MindAtticSqliteSink : ILogEventSink, IDisposable
 {
+    private readonly string dbPath;
     private readonly string connectionString;
     private readonly string application;
     private readonly string machineName;
@@ -30,6 +31,7 @@ public sealed class MindAtticSqliteSink : ILogEventSink, IDisposable
     private readonly Timer? retentionTimer;
     private readonly int batchSize;
     private int pendingCount;
+    private volatile bool schemaReady;
 
     public MindAtticSqliteSink(string dbPath, string application, int batchSize = 200,
         TimeSpan? flushInterval = null, int retainedDays = 365, TimeSpan? retentionInterval = null)
@@ -39,20 +41,13 @@ public sealed class MindAtticSqliteSink : ILogEventSink, IDisposable
         this.retainedDays = retainedDays;
         machineName = Environment.MachineName;
 
-        var directory = Path.GetDirectoryName(dbPath);
-        if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
-
+        this.dbPath = dbPath;
         connectionString = new SqliteConnectionStringBuilder { DataSource = dbPath }.ToString();
-        using (var connection = new SqliteConnection(connectionString))
-        {
-            connection.Open();
-            using var pragma = connection.CreateCommand();
-            pragma.CommandText = "PRAGMA journal_mode=WAL;";
-            pragma.ExecuteNonQuery();
-            using var create = connection.CreateCommand();
-            create.CommandText = LogSchema.CreateTableSqlite;
-            create.ExecuteNonQuery();
-        }
+        // Best effort now, so the file exists as soon as the app starts; a path that can't be
+        // created or opened yet is retried by every flush instead of failing the host (M.LOGS-LAW-3,
+        // M.LOGS-T78), the same discipline as the SQL Server sink.
+        try { EnsureSchema(); }
+        catch (Exception) { }
 
         flushTimer = new Timer(_ => Flush(), null, flushInterval ?? TimeSpan.FromSeconds(2), flushInterval ?? TimeSpan.FromSeconds(2));
         if (retainedDays > 0)
@@ -60,6 +55,24 @@ public sealed class MindAtticSqliteSink : ILogEventSink, IDisposable
             var interval = retentionInterval ?? TimeSpan.FromHours(24);
             retentionTimer = new Timer(_ => PruneOldRows(), null, interval, interval);
         }
+    }
+
+    /// <summary>Creates the database's folder, turns on WAL and creates the table, once; throws when
+    /// the path can't be created or opened, and the caller swallows it (M.LOGS-T78).</summary>
+    private void EnsureSchema()
+    {
+        if (schemaReady) return;
+        var directory = Path.GetDirectoryName(dbPath);
+        if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+        using var connection = new SqliteConnection(connectionString);
+        connection.Open();
+        using var pragma = connection.CreateCommand();
+        pragma.CommandText = "PRAGMA journal_mode=WAL;";
+        pragma.ExecuteNonQuery();
+        using var create = connection.CreateCommand();
+        create.CommandText = LogSchema.CreateTableSqlite;
+        create.ExecuteNonQuery();
+        schemaReady = true;
     }
 
     public void Emit(LogEvent logEvent)
@@ -85,6 +98,7 @@ public sealed class MindAtticSqliteSink : ILogEventSink, IDisposable
 
             try
             {
+                EnsureSchema();
                 using var connection = new SqliteConnection(connectionString);
                 connection.Open();
                 using var transaction = connection.BeginTransaction();
@@ -146,6 +160,7 @@ public sealed class MindAtticSqliteSink : ILogEventSink, IDisposable
     {
         try
         {
+            EnsureSchema();
             var cutoff = DateTime.UtcNow.AddDays(-retainedDays).ToString("o");
             using var connection = new SqliteConnection(connectionString);
             connection.Open();
