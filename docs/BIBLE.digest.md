@@ -5,7 +5,7 @@ code: M.LOGS
 layer: digest
 status: generated
 generatedFrom: M.LOGS-§1,M.LOGS-§3,M.LOGS-§5,M.LOGS-§9
-updated: 2026-10-16
+updated: 2026-12-01
 ---
 
 # MindAttic.Log — BIBLE digest
@@ -14,9 +14,11 @@ AUTHORITATIVE — full detail in docs/BIBLE.md
 ## The one sentence
 MindAttic.Log is the one logging pipeline for every MindAttic app: a strict shared schema
 (`LogEntry`/`MindAttic_Log`) that every app writes through `ILogger<T>` as it already does, landing
-in that app's own standalone `MindAttic.Log.db` SQLite database — one file per app, located via
-`MindAttic.Vault`'s `VaultPaths.LoggingDbPath`, never shared with the app's own SQL Server or SQLite
-store — plus a WPF + WebView2 Reader app that discovers and browses every app's database.
+in one of two stores an app picks (`ILogStore`, `LogStoreRegistry`): by default its own standalone
+`MindAttic.Log.db` SQLite database — one file per app, located via `MindAttic.Vault`'s
+`VaultPaths.LoggingDbPath` — or, when the app sets a connection string, the one shared `MindAttic.Log`
+SQL Server database. Neither store is ever the app's own SQL Server or SQLite database. A WPF + WebView2
+Reader app discovers and browses both.
 
 ### 1.1 Superseded decision — the three-tier model (2026-10-08 → 2026-10-14) {#M.LOGS-§1.1}
 Through 2026-10-12 this bible described a *deliberate* three-tier model instead: each app's rows
@@ -37,10 +39,12 @@ requires.
 
 ## What it is NOT
 - **NOT a log aggregation server.** No daemon, no ingestion API, no Seq/ELK-style central service.
-  Every app still owns its own database file; MindAttic.Log.Reader reads those files directly, it
-  does not proxy them. What changed from the superseded model (§1.1) is *where* that file lives
-  (Vault's shared roaming root, not the app's own data folder) and that it's always the same kind of
-  file (standalone SQLite) — not whether each app still has its own.
+  By default every app owns its own database file, and MindAttic.Log.Reader reads those files directly,
+  it does not proxy them. The optional shared SQL Server `MindAttic.Log` database (§4.6) is a plain
+  database that apps write to through their own sinks and the Reader queries directly; nothing sits in
+  front of it. What changed from the superseded model (§1.1) is *where* the default file lives (Vault's
+  shared roaming root, not the app's own data folder) and that it's always the same kind of file
+  (standalone SQLite) — not whether each app still has its own.
 - **NOT a replacement for `ILogger<T>`.** Apps keep calling `ILogger<T>`/`Log.Information(...)`
   exactly as today; this package only supplies the sink underneath.
 - **NOT a triage/issue tracker.** Prose's `LogIssue` table (signature-deduped Open/Resolved/Ignored
@@ -50,9 +54,11 @@ requires.
 - **NOT a Blazor app.** The Reader is plain WPF + `Microsoft.Web.WebView2` with vanilla HTML/CSS/JS
   in `wwwroot/`, matching Automata.App and KdpPublish. BlazorWebView was considered and rejected —
   those two sibling apps already settled this for the ecosystem.
-- **NOT a Vault client.** `MindAtticLogOptions.DbPath` is a plain string this library takes as-is and
-  never resolves itself — the host app computes it via `MindAttic.Vault.Paths.VaultPaths.LoggingDbPath`
-  before calling `AddMindAtticLog` (M.LOGS-LAW-2). This library has no dependency on `MindAttic.Vault`.
+- **NOT a Vault client.** `MindAtticLogOptions.DbPath` and `MindAtticLogOptions.ConnectionString` are
+  plain strings this library takes as-is and never resolves itself — the host app computes `DbPath` via
+  `MindAttic.Vault.Paths.VaultPaths.LoggingDbPath` and reads the connection string from its own
+  configuration before calling `AddMindAtticLog` (M.LOGS-LAW-2). This library has no dependency on
+  `MindAttic.Vault`.
 - **NOT a mandate to erase every other table or file that happens to hold records shaped like
   logs.** "One pipeline" means one pipeline for *general operational/diagnostic logging* — the
   thing `ILogger<T>`/`Log.Information(...)` calls produce. It does not mean folding a
@@ -112,21 +118,24 @@ everyone (see `PropertiesJson` for the escape hatch that exists precisely so thi
 broken under pressure), not a local fork of the table.
 
 ### {#M.LOGS-LAW-2} This library resolves no Vault locations itself.
-`MindAtticLogOptions.DbPath` is a plain string the host supplies; `MindAttic.Log` never reads
-`%APPDATA%`, Key Vault, or any other config/secret source itself, and has no package dependency on
-`MindAttic.Vault`. The host computes `DbPath` via `VaultPaths.LoggingDbPath(appId)` before calling
-`AddMindAtticLog`. (`MindAttic.Log/MindAtticLogOptions.cs`.) `MindAtticLogMigrator`'s source
-connection info follows the same rule: the caller already has it, the migrator never resolves it.
+`MindAtticLogOptions.DbPath` and `MindAtticLogOptions.ConnectionString` are plain strings the host
+supplies; `MindAttic.Log` never reads `%APPDATA%`, Key Vault, or any other config/secret source itself,
+and has no package dependency on `MindAttic.Vault`. The host computes `DbPath` via
+`VaultPaths.LoggingDbPath(appId)` before calling `AddMindAtticLog`. (`MindAttic.Log/MindAtticLogOptions.cs`.)
+`MindAtticLogMigrator`'s source and destination follow the same rule: the caller already has them, the
+migrator never resolves them.
 
 ### {#M.LOGS-LAW-3} A logging failure never becomes an application failure.
-Every sink catches and swallows its own storage-layer exceptions (`SqliteException` in
-`MindAtticSqliteSink.Flush` and `.PruneOldRows`); a full disk or a locked file must never throw out
-of an `ILogger.LogInformation(...)` call site. (`MindAttic.Log/Sinks/MindAtticSqliteSink.cs`.)
+Every sink catches and swallows its own storage-layer exceptions: `BatchedLogSink` wraps `WriteBatch`
+and `Prune` in a catch-all, because a full disk (`IOException`), a locked file
+(`UnauthorizedAccessException`) and a down server (`SqlException`) are different types. A full disk, a
+locked file or an unreachable server must never throw out of an `ILogger.LogInformation(...)` call
+site. (`MindAttic.Log/Sinks/BatchedLogSink.cs`.)
 
 ### {#M.LOGS-LAW-4} The Reader never writes.
 `MindAttic.Log.Reader` opens SQLite connections in `SqliteOpenMode.ReadOnly` and issues `SELECT`
-only. It is a viewer, not a second writer that could race the app's own sink.
-(`MindAttic.Log.Reader/Services/LogQueryService.cs`.)
+only, against SQL Server as well. It is a viewer, not a second writer that could race the app's own
+sink. (`MindAttic.Log.Reader/Services/SqliteLogStoreReader.cs`, `SqlServerLogStoreReader.cs`.)
 
 ## Glossary
 
