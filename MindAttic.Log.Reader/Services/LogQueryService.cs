@@ -33,6 +33,19 @@ public sealed class LogQueryService(ReaderSettingsStore? settingsStore = null, I
             .ToList();
     }
 
+    /// <summary>Searches every given source at once with the same filter (M.LOGS-T60): each store is
+    /// queried in parallel, and the newest <see cref="LogFilter.MaxResults"/> matches across all of
+    /// them come back. A source that fails contributes nothing, as in <see cref="QueryAsync"/>.</summary>
+    public async Task<IReadOnlyList<LogEntry>> SearchAsync(IEnumerable<LogSource> sources, LogFilter filter, CancellationToken cancel = default)
+    {
+        var perSource = await Task.WhenAll(sources.Select(source => QueryAsync(source, filter, cancel)));
+        return perSource
+            .SelectMany(entries => entries)
+            .OrderByDescending(entry => entry.TimestampUtc)
+            .Take(filter.MaxResults)
+            .ToList();
+    }
+
     public Task<IReadOnlyList<LogEntry>> QueryAsync(LogSource source, LogFilter filter, CancellationToken cancel = default)
     {
         var reader = readers.FirstOrDefault(r => string.Equals(r.Store, source.Store, StringComparison.OrdinalIgnoreCase));

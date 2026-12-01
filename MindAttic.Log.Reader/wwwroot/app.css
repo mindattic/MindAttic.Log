@@ -98,3 +98,9 @@ tbody tr:hover { background: #2a2a2a; cursor: pointer; }
 #detailPane.hidden { display: none; }
 #detailContent { white-space: pre-wrap; word-break: break-word; }
 #btnCloseDetail { position: absolute; top: 8px; right: 8px; }
+
+/* Issues: the results' errors grouped by shape (M.LOGS-T60). */
+#issues { max-height: 30vh; overflow: auto; border-bottom: 1px solid var(--border); background: var(--bg-2); }
+.issues-title { padding: 6px 12px; color: var(--text-dim); }
+.col-count { width: 70px; text-align: right; }
+#issues.hidden { display: none; }

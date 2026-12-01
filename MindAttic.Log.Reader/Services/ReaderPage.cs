@@ -11,6 +11,10 @@ public static class ReaderPage
     /// back, <see cref="Label"/> says where the logs live without credentials.</summary>
     public sealed record Source(string Key, string Store, string AppId, string Label);
 
+    /// <summary>The key of the "every app" choice, which searches all discovered sources at once
+    /// (M.LOGS-T60); never a real source's key, since those are app ids.</summary>
+    public const string EveryAppKey = "*";
+
     /// <summary>The settings the page reads: only the app to re-select at start.</summary>
     public sealed record Settings(string? LastAppId);
 
@@ -29,6 +33,8 @@ public static class ReaderPage
                 ?? (string.Equals(source.Store, Stores.SqliteLogStore.StoreName, StringComparison.OrdinalIgnoreCase) ? source.Path : source.Store);
             page.Add(new Source(source.Key, source.Store, source.AppId, label));
         }
+        if (page.Count > 0)
+            page.Insert(0, new Source(EveryAppKey, "all", "(every app)", $"{page.Count} app logs in every store"));
         return (page, byKey);
     }
 

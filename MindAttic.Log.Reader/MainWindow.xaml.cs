@@ -103,7 +103,8 @@ public partial class MainWindow : Window
         // The page names a source only by the key the host gave it; where the store lives never
         // comes from page script (M.LOGS-T73).
         var key = msg["sourceKey"]?.GetValue<string>() ?? throw new InvalidOperationException("Missing 'sourceKey'.");
-        if (!sourcesByKey.TryGetValue(key, out var source))
+        LogSource? source = null;
+        if (key != ReaderPage.EveryAppKey && !sourcesByKey.TryGetValue(key, out source))
             throw new InvalidOperationException($"Unknown source '{key}'.");
         // BUG FIX: JsonNode.Deserialize<T>() throws on a null receiver rather than returning null,
         // so the "?? new LogFilter()" fallback below never actually ran for a missing "filter" key
@@ -113,8 +114,13 @@ public partial class MainWindow : Window
             ? filterNode.Deserialize<LogFilter>(JsonOptions) ?? new LogFilter()
             : new LogFilter();
 
-        var results = await queryService.QueryAsync(source, filter);
+        // Every app at once searches all discovered sources (M.LOGS-T60); either way the results'
+        // errors are grouped into issues for the panel above the grid.
+        var results = source is null
+            ? await queryService.SearchAsync(sourcesByKey.Values, filter)
+            : await queryService.QueryAsync(source, filter);
         await PostAsync("onResults", results);
+        await PostAsync("onIssues", LogIssues.Group(results));
     }
 
     private async Task PostAsync(string handler, object payload)

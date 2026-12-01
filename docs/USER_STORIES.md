@@ -231,8 +231,8 @@ updated: 2026-10-14
 | M.LOGS-T56 | 2026-11-30 | feature | closed | 3.0.0 on the local feed | built |
 | M.LOGS-T57 | 2026-11-30 | feature | closed | As a consuming app, I reference MindAttic.Log 3.0.0 (with snupkg) from C:\LocalNuGet | built: C:\LocalNuGet\MindAttic.Log.3.0.0.nupkg |
 | M.LOGS-T58 | 2026-11-30 | feature | open | Anyone can search every app's logs in one place and see repeated failures grouped as issues | — |
-| M.LOGS-T59 | 2026-11-30 | feature | open | Search across apps and group repeated errors into issues with counts and first and last seen | — |
-| M.LOGS-T60 | 2026-11-30 | feature | open | As the owner, I want to search all apps' logs and see repeated errors as issues, so that I know what is breaking without reading raw lines | — |
+| M.LOGS-T59 | 2026-11-30 | feature | closed | Search across apps and group repeated errors into issues with counts and first and last seen | children done |
+| M.LOGS-T60 | 2026-11-30 | feature | closed | As the owner, I want to search all apps' logs and see repeated errors as issues, so that I know what is breaking without reading raw lines | — |
 | M.LOGS-T61 | 2026-11-30 | feature | open | Docs current, 5.0 published, owner sign-off | — |
 | M.LOGS-T62 | 2026-11-30 | feature | open | As the owner, I want Log 5.0 published with docs current, so that apps can drop their own log stores | — |
 | M.LOGS-T63 | 2026-12-01 | feature | closed | The Reader picks an app and filters its rows by since and until, minimum level, application, category, message text and count, newest first, and shows every field of a clicked row | 4b76958 64d2596 |
@@ -248,6 +248,6 @@ updated: 2026-10-14
 | M.LOGS-T73 | 2026-12-01 | fix | closed | SqlServerLogStoreReader puts the full connection string in LogSource.Path (SqlServerLogStoreReader.cs:38), which the Reader sends to the WebView in onApps and app.js shows when no label is set, so a SQL-auth password reaches the page | fc5a72303ecab53bea0810c0bbf790fab0b24566 |
 | M.LOGS-T74 | 2026-12-01 | feature | closed | Membrane of E2: the sink's resilience (F2.1, M.LOGS-T5) and registration validation (F2.2, M.LOGS-T6) meet in one host: a misconfigured registration fails fast with a clear error, while a valid registration whose database later turns unwritable keeps the host running | 4028f74 |
 | M.LOGS-T75 | 2026-12-01 | feature | open | Membrane of E3: the 4.0.0 package (F3.1) and the docs naming every store (F3.2) meet in a consumer: an app restored from C:\LocalNuGet alone logs to the shared SQL Server store as the BIBLE and MIGRATION.md say, and the Reader lists it | — |
-| M.LOGS-T76 | 2026-12-01 | feature | closed | Membrane of F3.2: MIGRATION.md's app list (M.LOGS-T8) and the BIBLE's store description (M.LOGS-T45) agree: every app MIGRATION.md lists names a store the BIBLE describes, and every code span names real source | — |
+| M.LOGS-T76 | 2026-12-01 | feature | closed | Membrane of F3.2: MIGRATION.md's app list (M.LOGS-T8) and the BIBLE's store description (M.LOGS-T45) agree: every app MIGRATION.md lists names a store the BIBLE describes, and every code span names real source | b39831b78eefbfa6b7a5ae22f12b1a82b74fb308 |
 | M.LOGS-T77 | 2026-12-01 | feature | open | Membrane of E4: search and issue grouping (F4.1) proven across apps and stores before release: one query over the shared store returns every app's matching lines and groups an error repeated in two apps as one issue with its count; the 5.0 release (F4.2) requires this membrane (R51) | — |
 | M.LOGS-T78 | 2026-12-01 | fix | closed | MindAtticSqliteSink's constructor does file I/O outside any try, so an unwritable DbPath fails host startup against LAW-3; defer the schema to the first flush as the SQL Server sink does | 9b35ca76662a63b12d6eaaf3ee225340a73bd7a6 |

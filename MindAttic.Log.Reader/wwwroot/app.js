@@ -35,7 +35,7 @@
     for (const app of apps) {
       const option = document.createElement("option");
       option.value = app.key;
-      option.textContent = app.key;
+      option.textContent = app.key === "*" ? app.appId : app.key; // "*" searches every app (M.LOGS-T60)
       select.appendChild(option);
     }
   }
@@ -89,6 +89,31 @@
     document.getElementById("statusLabel").textContent = `${entries.length} row(s)`;
   }
 
+  function renderIssues(issues) {
+    const panel = document.getElementById("issues");
+    const body = document.getElementById("issuesBody");
+    body.innerHTML = "";
+    panel.classList.toggle("hidden", issues.length === 0);
+    document.getElementById("issuesTitle").textContent = `${issues.length} issue(s) in these results`;
+    for (const i of issues) {
+      const tr = document.createElement("tr");
+      const levelName = LEVEL_NAMES[i.level] ?? i.level;
+      tr.innerHTML = `
+        <td class="col-count">${i.count}</td>
+        <td class="col-level level-${levelName}">${levelName}</td>
+        <td class="col-app">${escapeHtml(i.applications.join(", "))}</td>
+        <td class="col-time">${escapeHtml(i.lastSeenUtc)}</td>
+        <td class="col-message">${escapeHtml(i.shape)}</td>
+      `;
+      tr.title = `First seen ${i.firstSeenUtc}\n${i.sampleMessage}`;
+      tr.addEventListener("click", () => {
+        document.getElementById("fSearch").value = i.sampleMessage;
+        runQuery();
+      });
+      body.appendChild(tr);
+    }
+  }
+
   function showDetail(entry) {
     const pane = document.getElementById("detailPane");
     document.getElementById("detailContent").textContent = JSON.stringify(entry, null, 2);
@@ -112,6 +137,8 @@
       }
     },
     onResults(entries) { renderRows(entries); },
+    // Errors in the results grouped by shape, most frequent first (M.LOGS-T60).
+    onIssues(issues) { renderIssues(issues); },
     onError(err) { document.getElementById("statusLabel").textContent = `Error: ${err.message}`; },
   };
 
