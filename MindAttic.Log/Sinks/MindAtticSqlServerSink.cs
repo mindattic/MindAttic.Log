@@ -79,25 +79,18 @@ public sealed class MindAtticSqlServerSink : BatchedLogSink
         using var connection = new SqlConnection(connectionString);
         connection.Open();
         using var transaction = connection.BeginTransaction();
-        using var command = connection.CreateCommand();
+        using var command = CreateInsertCommand(connection);
         command.Transaction = transaction;
-        command.CommandText = $"""
-            INSERT INTO dbo.{LogSchema.TableName}
-                (TimestampUtc, Level, Application, Category, Message, MessageTemplate, Exception, PropertiesJson, CorrelationId, MachineName)
-            VALUES
-                (@timestampUtc, @level, @application, @category, @message, @messageTemplate, @exception, @propertiesJson, @correlationId, @machineName);
-            """;
-        var timestampUtc = command.Parameters.Add("@timestampUtc", SqlDbType.DateTime2);
-        timestampUtc.Scale = 3;
-        var level = command.Parameters.Add("@level", SqlDbType.TinyInt);
-        var applicationParam = command.Parameters.Add("@application", SqlDbType.NVarChar, 200);
-        var category = command.Parameters.Add("@category", SqlDbType.NVarChar, 400);
-        var message = command.Parameters.Add("@message", SqlDbType.NVarChar, -1);
-        var messageTemplate = command.Parameters.Add("@messageTemplate", SqlDbType.NVarChar, -1);
-        var exception = command.Parameters.Add("@exception", SqlDbType.NVarChar, -1);
-        var propertiesJson = command.Parameters.Add("@propertiesJson", SqlDbType.NVarChar, -1);
-        var correlationId = command.Parameters.Add("@correlationId", SqlDbType.NVarChar, 100);
-        var machineNameParam = command.Parameters.Add("@machineName", SqlDbType.NVarChar, 200);
+        var timestampUtc = command.Parameters["@timestampUtc"];
+        var level = command.Parameters["@level"];
+        var applicationParam = command.Parameters["@application"];
+        var category = command.Parameters["@category"];
+        var message = command.Parameters["@message"];
+        var messageTemplate = command.Parameters["@messageTemplate"];
+        var exception = command.Parameters["@exception"];
+        var propertiesJson = command.Parameters["@propertiesJson"];
+        var correlationId = command.Parameters["@correlationId"];
+        var machineNameParam = command.Parameters["@machineName"];
 
         foreach (var evt in batch)
         {
@@ -114,6 +107,31 @@ public sealed class MindAtticSqlServerSink : BatchedLogSink
             command.ExecuteNonQuery();
         }
         transaction.Commit();
+    }
+
+    /// <summary>The one INSERT of a row into the SQL Server store, its ten parameters typed like the
+    /// table's columns (<c>@timestampUtc</c> to <c>@machineName</c>) and unbound; the sink and the
+    /// SQLite-to-SQL-Server migration both write through it (M.LOGS-T69).</summary>
+    internal static SqlCommand CreateInsertCommand(SqlConnection connection)
+    {
+        var command = connection.CreateCommand();
+        command.CommandText = $"""
+            INSERT INTO dbo.{LogSchema.TableName}
+                (TimestampUtc, Level, Application, Category, Message, MessageTemplate, Exception, PropertiesJson, CorrelationId, MachineName)
+            VALUES
+                (@timestampUtc, @level, @application, @category, @message, @messageTemplate, @exception, @propertiesJson, @correlationId, @machineName);
+            """;
+        command.Parameters.Add("@timestampUtc", SqlDbType.DateTime2).Scale = 3;
+        command.Parameters.Add("@level", SqlDbType.TinyInt);
+        command.Parameters.Add("@application", SqlDbType.NVarChar, 200);
+        command.Parameters.Add("@category", SqlDbType.NVarChar, 400);
+        command.Parameters.Add("@message", SqlDbType.NVarChar, -1);
+        command.Parameters.Add("@messageTemplate", SqlDbType.NVarChar, -1);
+        command.Parameters.Add("@exception", SqlDbType.NVarChar, -1);
+        command.Parameters.Add("@propertiesJson", SqlDbType.NVarChar, -1);
+        command.Parameters.Add("@correlationId", SqlDbType.NVarChar, 100);
+        command.Parameters.Add("@machineName", SqlDbType.NVarChar, 200);
+        return command;
     }
 
     /// <summary>Deletes this app's rows older than <see cref="BatchedLogSink.RetainedDays"/>; other

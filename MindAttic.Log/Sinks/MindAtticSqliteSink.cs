@@ -61,24 +61,18 @@ public sealed class MindAtticSqliteSink : BatchedLogSink
         using var connection = new SqliteConnection(connectionString);
         connection.Open();
         using var transaction = connection.BeginTransaction();
-        using var command = connection.CreateCommand();
+        using var command = CreateInsertCommand(connection);
         command.Transaction = transaction;
-        command.CommandText = $"""
-            INSERT INTO {LogSchema.TableName}
-                (TimestampUtc, Level, Application, Category, Message, MessageTemplate, Exception, PropertiesJson, CorrelationId, MachineName)
-            VALUES
-                ($timestampUtc, $level, $application, $category, $message, $messageTemplate, $exception, $propertiesJson, $correlationId, $machineName);
-            """;
-        var timestampUtc = command.CreateParameter(); timestampUtc.ParameterName = "$timestampUtc"; command.Parameters.Add(timestampUtc);
-        var level = command.CreateParameter(); level.ParameterName = "$level"; command.Parameters.Add(level);
-        var applicationParam = command.CreateParameter(); applicationParam.ParameterName = "$application"; command.Parameters.Add(applicationParam);
-        var category = command.CreateParameter(); category.ParameterName = "$category"; command.Parameters.Add(category);
-        var message = command.CreateParameter(); message.ParameterName = "$message"; command.Parameters.Add(message);
-        var messageTemplate = command.CreateParameter(); messageTemplate.ParameterName = "$messageTemplate"; command.Parameters.Add(messageTemplate);
-        var exception = command.CreateParameter(); exception.ParameterName = "$exception"; command.Parameters.Add(exception);
-        var propertiesJson = command.CreateParameter(); propertiesJson.ParameterName = "$propertiesJson"; command.Parameters.Add(propertiesJson);
-        var correlationId = command.CreateParameter(); correlationId.ParameterName = "$correlationId"; command.Parameters.Add(correlationId);
-        var machineNameParam = command.CreateParameter(); machineNameParam.ParameterName = "$machineName"; command.Parameters.Add(machineNameParam);
+        var timestampUtc = command.Parameters["$timestampUtc"];
+        var level = command.Parameters["$level"];
+        var applicationParam = command.Parameters["$application"];
+        var category = command.Parameters["$category"];
+        var message = command.Parameters["$message"];
+        var messageTemplate = command.Parameters["$messageTemplate"];
+        var exception = command.Parameters["$exception"];
+        var propertiesJson = command.Parameters["$propertiesJson"];
+        var correlationId = command.Parameters["$correlationId"];
+        var machineNameParam = command.Parameters["$machineName"];
 
         foreach (var evt in batch)
         {
@@ -95,6 +89,27 @@ public sealed class MindAtticSqliteSink : BatchedLogSink
             command.ExecuteNonQuery();
         }
         transaction.Commit();
+    }
+
+    /// <summary>The one INSERT of a row into the SQLite store, its ten parameters named after the
+    /// columns (<c>$timestampUtc</c> to <c>$machineName</c>) and unbound; the sink and the legacy
+    /// migration both write through it (M.LOGS-T69).</summary>
+    internal static SqliteCommand CreateInsertCommand(SqliteConnection connection)
+    {
+        var command = connection.CreateCommand();
+        command.CommandText = $"""
+            INSERT INTO {LogSchema.TableName}
+                (TimestampUtc, Level, Application, Category, Message, MessageTemplate, Exception, PropertiesJson, CorrelationId, MachineName)
+            VALUES
+                ($timestampUtc, $level, $application, $category, $message, $messageTemplate, $exception, $propertiesJson, $correlationId, $machineName);
+            """;
+        foreach (var name in new[] { "$timestampUtc", "$level", "$application", "$category", "$message", "$messageTemplate", "$exception", "$propertiesJson", "$correlationId", "$machineName" })
+        {
+            var parameter = command.CreateParameter();
+            parameter.ParameterName = name;
+            command.Parameters.Add(parameter);
+        }
+        return command;
     }
 
     /// <summary>
