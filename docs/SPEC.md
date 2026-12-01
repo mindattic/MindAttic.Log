@@ -73,6 +73,13 @@ Status is **built** (closed ticket, with evidence) or **MS-n**: the milestone in
 - **S1.4.1 3.0.0 on the local feed** — M.LOGS-T57 — built. As a consuming app, I reference 3.0.0 (with snupkg)
   from `C:\LocalNuGet`. Evidence: `C:\LocalNuGet\MindAttic.Log.3.0.0.nupkg`.
 
+**Build-up comb (MAT-T484).** Built: M.LOGS-T63 (browse and filter an app's log, F1.3; M.LOGS-T2, T3 seated under it),
+T64 (old logs move in once, F1.1), feature T65 (build and repo tooling), built membrane T66 (one options bag and the
+Reader's composition, joining F1.1 to F1.3). Debt: T67 (one severity map), T68 (one batched sink; requires T5), T69
+(split the migrator; requires T68), T70 (test vault roots in their own file), T71 (package references and
+descriptions; 4.0.0, T43, requires it). Fixes: T72 (Reader survives an unreadable bucket), T73 (no connection string
+in the page).
+
 ### E2. Logging never takes an app down — M.LOGS-T38 — MS-50
 #### F2.1 SQLite sink resilience — M.LOGS-T39 — MS-50
 - **M.LOGS-T5** — MS-50. As a host app, the sink's batching, flush timer, retention and never-throw behaviour are
@@ -93,6 +100,9 @@ Status is **built** (closed ticket, with evidence) or **MS-n**: the milestone in
   TaxRateCollector, Prose.Mcp, Tutor.Mcp included) with its logging status.
 - **M.LOGS-T45** — MS-50. As a maintainer, `BIBLE.md` describes the store registry, the SQL Server store, the
   per-store readers and the migrator, and its one-backend promise matches the two stores.
+- **Membranes**: M.LOGS-T74 (E2: one host fails fast on a bad registration and survives an unwritable db),
+  M.LOGS-T75 (E3: a consumer restored from the feed logs to SQL Server as the docs say), M.LOGS-T76 (F3.2: the two docs
+  agree), M.LOGS-T77 (E4: search and grouping across apps; the 5.0 sign-off M.LOGS-T62 requires it, R51).
 
 ### Added by MAT-T477 (owner stories and cross-repo links)
 - **E M.LOGS-T58 Logs are searchable** (MS-168 Log 5.0: searchable logs; priority 700)
@@ -118,3 +128,4 @@ Platform concerns it uses (`docs/ECOSYSTEM.md`): settings and paths — **MindAt
 | 2026-11-30 | Specification written from the BIBLE, charter, overview, code and ticket history; 4.0 is the finished library | MAT-T397 |
 | 2026-11-30 | MAT-T462 single-source pass: 3 renamed, 0 buckets, 1 requires added, 0 platform re-points | MAT-T465 |
 | 2026-11-30 | MAT-T477 owner story for Prose | MAT-T477 |
+| 2026-12-01 | Build-up plan phase: comb 23 of 43 to 43 of 43 by reading; built M.LOGS-T63 to T66; debt T67 to T71; fixes T72, T73; membranes T74 to T77 | MAT-T484 |
