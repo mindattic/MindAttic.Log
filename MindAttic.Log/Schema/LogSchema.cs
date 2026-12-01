@@ -18,9 +18,7 @@ public static class LogSchema
     ];
 
     /// <summary>
-    /// SQLite DDL. Used both for a dedicated <c>MindAttic.Log.&lt;period&gt;.db</c> file (the
-    /// no-database tier) and for the table inside an app's own SQLite database (the SQLite-backed
-    /// tier) — same statement either way, see docs/BIBLE.md §4.
+    /// SQLite DDL for an app's standalone <c>MindAttic.Log.db</c> (the default store, see docs/BIBLE.md §4); the SQL Server store uses <see cref="CreateTableSqlServer"/>.
     /// </summary>
     public const string CreateTableSqlite = $"""
         CREATE TABLE IF NOT EXISTS {TableName} (

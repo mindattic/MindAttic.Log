@@ -16,8 +16,8 @@
     <Title>MindAttic.Log</Title>
     <Authors>MindAttic</Authors>
     <Company>MindAttic</Company>
-    <Description>Shared structured-logging pipeline for MindAttic apps: one strict LogEntry schema, written to a standalone MindAttic.Log.db SQLite database per app, resolved via MindAttic.Vault.</Description>
-    <PackageTags>mindattic;logging;serilog;sqlite;structured-logging</PackageTags>
+    <Description>Shared structured-logging pipeline for MindAttic apps: one strict LogEntry schema behind ILogger&lt;T&gt;, written to a standalone MindAttic.Log.db SQLite database per app or to the shared MindAttic.Log SQL Server database, with migrations between them. Paths and connection strings are resolved by the host through MindAttic.Vault.</Description>
+    <PackageTags>mindattic;logging;serilog;sqlite;sqlserver;structured-logging</PackageTags>
     <PackageProjectUrl>https://github.com/mindattic/MindAttic.Log</PackageProjectUrl>
     <RepositoryUrl>https://github.com/mindattic/MindAttic.Log.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
@@ -42,14 +42,10 @@
   <ItemGroup>
     <PackageReference Include="Serilog" Version="4.2.0" />
     <PackageReference Include="Serilog.Extensions.Hosting" Version="9.0.0" />
-    <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
-    <PackageReference Include="Serilog.Formatting.Compact" Version="3.0.0" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.20" />
-    <!-- MindAtticLogMigrator's one-shot read of the retired SQL Server tier (Migration/) — the
-         library no longer writes to SQL Server, so Serilog.Sinks.MSSqlServer is gone. -->
+    <!-- The SQL Server store (Stores/SqlServerLogStore, Sinks/MindAtticSqlServerSink) and the migrations to and from it. -->
     <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Options" Version="9.0.0" />
   </ItemGroup>
 
   <ItemGroup>

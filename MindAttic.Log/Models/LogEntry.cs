@@ -1,8 +1,8 @@
 namespace MindAttic.Log.Models;
 
 /// <summary>
-/// The one strict wire schema every MindAttic app writes and every sink (SQL Server, SQLite,
-/// or the SQLite-backed file tier) persists verbatim. See docs/BIBLE.md §4 for the rationale
+/// The one strict wire schema every MindAttic app writes and every store's sink (the per-app SQLite
+/// <c>MindAttic.Log.db</c> or the shared SQL Server database) persists verbatim. See docs/BIBLE.md §4 for the rationale
 /// behind each column, derived from auditing Prose's existing Serilog file + LogIssue tables
 /// plus the ecosystem survey in docs/MIGRATION.md.
 /// </summary>
