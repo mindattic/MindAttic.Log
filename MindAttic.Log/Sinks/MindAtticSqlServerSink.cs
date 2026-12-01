@@ -141,7 +141,7 @@ public sealed class MindAtticSqlServerSink : ILogEventSink, IDisposable
                 foreach (var evt in batch)
                 {
                     timestampUtc.Value = evt.Timestamp.UtcDateTime;
-                    level.Value = (byte)LogEventFields.MapLevel(evt.Level);
+                    level.Value = (byte)Models.LogSeverityMap.FromSerilog(evt.Level);
                     applicationParam.Value = application;
                     category.Value = (object?)LogEventFields.SourceContextOf(evt) ?? DBNull.Value;
                     message.Value = evt.RenderMessage();

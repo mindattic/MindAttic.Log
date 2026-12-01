@@ -14,17 +14,6 @@ public static class LoggerConfigurationExtensions
         var store = LogStoreRegistry.Resolve(options.EffectiveStore);
         return loggerConfiguration.WriteTo.Sink(
             store.CreateSink(options),
-            restrictedToMinimumLevel: MapLevel(options.MinimumLevel));
+            restrictedToMinimumLevel: Models.LogSeverityMap.ToSerilog(options.MinimumLevel));
     }
-
-    private static LogEventLevel MapLevel(Models.LogSeverity severity) => severity switch
-    {
-        Models.LogSeverity.Verbose => LogEventLevel.Verbose,
-        Models.LogSeverity.Debug => LogEventLevel.Debug,
-        Models.LogSeverity.Information => LogEventLevel.Information,
-        Models.LogSeverity.Warning => LogEventLevel.Warning,
-        Models.LogSeverity.Error => LogEventLevel.Error,
-        Models.LogSeverity.Fatal => LogEventLevel.Fatal,
-        _ => LogEventLevel.Information,
-    };
 }

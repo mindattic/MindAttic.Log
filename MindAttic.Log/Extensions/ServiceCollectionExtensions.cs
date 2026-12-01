@@ -24,7 +24,7 @@ public static class ServiceCollectionExtensions
             throw new InvalidOperationException($"{nameof(MindAtticLogOptions.Application)} is required.");
 
         var logger = new LoggerConfiguration()
-            .MinimumLevel.Is(ToSerilogLevel(options.MinimumLevel))
+            .MinimumLevel.Is(Models.LogSeverityMap.ToSerilog(options.MinimumLevel))
             .WriteToMindAtticLog(options)
             .CreateLogger();
 
@@ -43,30 +43,8 @@ public static class ServiceCollectionExtensions
             // added only below Information: at Information and above Serilog's own MinimumLevel
             // already filters, and a provider rule would override the host's category rules.
             if (options.MinimumLevel < Models.LogSeverity.Information)
-                builder.AddFilter<SerilogLoggerProvider>(null, ToMsLevel(options.MinimumLevel));
+                builder.AddFilter<SerilogLoggerProvider>(null, Models.LogSeverityMap.ToMicrosoft(options.MinimumLevel));
         });
         return services;
     }
-
-    private static LogLevel ToMsLevel(Models.LogSeverity severity) => severity switch
-    {
-        Models.LogSeverity.Verbose => LogLevel.Trace,
-        Models.LogSeverity.Debug => LogLevel.Debug,
-        Models.LogSeverity.Information => LogLevel.Information,
-        Models.LogSeverity.Warning => LogLevel.Warning,
-        Models.LogSeverity.Error => LogLevel.Error,
-        Models.LogSeverity.Fatal => LogLevel.Critical,
-        _ => LogLevel.Information,
-    };
-
-    private static Serilog.Events.LogEventLevel ToSerilogLevel(Models.LogSeverity severity) => severity switch
-    {
-        Models.LogSeverity.Verbose => Serilog.Events.LogEventLevel.Verbose,
-        Models.LogSeverity.Debug => Serilog.Events.LogEventLevel.Debug,
-        Models.LogSeverity.Information => Serilog.Events.LogEventLevel.Information,
-        Models.LogSeverity.Warning => Serilog.Events.LogEventLevel.Warning,
-        Models.LogSeverity.Error => Serilog.Events.LogEventLevel.Error,
-        Models.LogSeverity.Fatal => Serilog.Events.LogEventLevel.Fatal,
-        _ => Serilog.Events.LogEventLevel.Information,
-    };
 }

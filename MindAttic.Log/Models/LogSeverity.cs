@@ -1,8 +1,8 @@
 namespace MindAttic.Log.Models;
 
 /// <summary>
-/// Matches Serilog's <c>LogEventLevel</c> ordinal order so mapping either direction is a cast,
-/// not a lookup table.
+/// The stored <c>Level</c> column. Its values follow Serilog's <c>LogEventLevel</c> order, but every
+/// conversion goes through <see cref="LogSeverityMap"/>, never a cast (M.LOGS-T67).
 /// </summary>
 public enum LogSeverity
 {
