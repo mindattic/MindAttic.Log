@@ -116,5 +116,5 @@ Platform concerns it uses (`docs/ECOSYSTEM.md`): settings and paths — **MindAt
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from the BIBLE, charter, overview, code and ticket history; 4.0 is the finished library | MAT-T397 |
-| 2026-11-30 | MAT-T462 source-to-sea pass: 3 renamed, 0 buckets, 1 requires added, 0 platform re-points | MAT-T465 |
+| 2026-11-30 | MAT-T462 single-source pass: 3 renamed, 0 buckets, 1 requires added, 0 platform re-points | MAT-T465 |
 | 2026-11-30 | MAT-T477 owner story for Prose | MAT-T477 |
