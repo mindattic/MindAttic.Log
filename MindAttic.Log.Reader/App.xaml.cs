@@ -42,7 +42,7 @@ public partial class App : Application
                 .AddMindAtticVault(ctx.Configuration)
                 .AddVaultAppSettings<ReaderSettings>(ReaderSettings.AppId)
                 .AddSingleton<ReaderSettingsStore>()
-                .AddSingleton(sp => new LogQueryService(sp.GetRequiredService<ReaderSettingsStore>())))
+                .AddSingleton(sp => new LogQueryService(sp.GetRequiredService<ReaderSettingsStore>(), sp.GetService<Microsoft.Extensions.Logging.ILogger<LogQueryService>>())))
             .Build();
 
         Services = host.Services;

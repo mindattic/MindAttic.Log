@@ -22,6 +22,7 @@ public sealed class SqliteLogStoreReader : ILogStoreReader
         var bucket = VaultPaths.RoamingBucket(VaultPaths.LoggingBucket);
         if (!Directory.Exists(bucket)) return [];
 
+        // A bucket that cannot be listed throws here; LogQueryService skips this reader and logs why (M.LOGS-T72).
         var sources = new List<LogSource>();
         foreach (var appDirectory in Directory.GetDirectories(bucket).OrderBy(d => d, StringComparer.OrdinalIgnoreCase))
         {

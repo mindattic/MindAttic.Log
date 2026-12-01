@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using MindAttic.Log.Models;
 
 namespace MindAttic.Log.Reader.Services;
@@ -8,17 +9,26 @@ namespace MindAttic.Log.Reader.Services;
 /// and the SQL Server databases configured in <see cref="ReaderSettings.SqlServerDatabases"/>. Each
 /// store's discovery and querying live in its <see cref="ILogStoreReader"/>.
 /// </summary>
-public sealed class LogQueryService(ReaderSettingsStore? settingsStore = null)
+public sealed class LogQueryService(ReaderSettingsStore? settingsStore = null, ILogger<LogQueryService>? logger = null)
 {
     private readonly IReadOnlyList<ILogStoreReader> readers = [new SqliteLogStoreReader(), new SqlServerLogStoreReader()];
 
     /// <summary>Lists every app with logs in any store, ordered by app id — this is what drives the
-    /// Reader's app switcher instead of a manual folder/file picker.</summary>
+    /// Reader's app switcher instead of a manual folder/file picker. A store whose discovery throws is
+    /// skipped and logged, so one unreadable store never hides the others (M.LOGS-T72).</summary>
     public IReadOnlyList<LogSource> DiscoverApps()
     {
         var settings = settingsStore?.Load() ?? new ReaderSettings();
-        return readers
-            .SelectMany(reader => reader.Discover(settings))
+        var sources = new List<LogSource>();
+        foreach (var reader in readers)
+        {
+            try { sources.AddRange(reader.Discover(settings)); }
+            catch (Exception ex)
+            {
+                logger?.LogWarning(ex, "Skipped the {Store} log store: its apps could not be listed.", reader.Store);
+            }
+        }
+        return sources
             .OrderBy(source => source.AppId, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }

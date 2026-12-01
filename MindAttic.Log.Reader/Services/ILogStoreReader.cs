@@ -12,7 +12,9 @@ public interface ILogStoreReader
     /// <summary>The <see cref="ILogStore.Name"/> this reader understands, e.g. <c>"sqlite"</c>.</summary>
     string Store { get; }
 
-    /// <summary>Every app with logs in this kind of store. A store that can't be reached is skipped, never thrown.</summary>
+    /// <summary>Every app with logs in this kind of store. A database that can't be reached contributes
+    /// no apps; anything else that fails (a bucket that can't be listed) may throw, and
+    /// <see cref="LogQueryService.DiscoverApps"/> skips this reader and logs it (M.LOGS-T72).</summary>
     IReadOnlyList<LogSource> Discover(ReaderSettings settings);
 
     /// <summary>The newest entries of <paramref name="source"/> matching <paramref name="filter"/>;
