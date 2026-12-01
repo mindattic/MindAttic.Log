@@ -98,9 +98,19 @@ public abstract class BatchedLogSink : ILogEventSink, IDisposable
 
     public void Dispose()
     {
-        flushTimer?.Dispose();
-        retentionTimer?.Dispose();
+        // Stop the timers and wait for a flush or sweep already running: its batch is off the queue,
+        // so the Flush below would see nothing and return while that write is still in flight, and a
+        // host exiting right after Dispose would lose it (M.LOGS-T79). Then write what is left.
+        StopAndWait(flushTimer);
+        StopAndWait(retentionTimer);
         Flush();
         GC.SuppressFinalize(this);
+    }
+
+    private static void StopAndWait(Timer? timer)
+    {
+        if (timer is null) return;
+        using var done = new ManualResetEvent(false);
+        if (timer.Dispose(done)) done.WaitOne(TimeSpan.FromSeconds(30));
     }
 }
