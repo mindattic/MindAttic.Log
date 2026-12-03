@@ -252,6 +252,6 @@ updated: 2026-10-14
 | M.LOGS-T77 | 2026-12-01 | feature | closed | Membrane of E4: search and issue grouping (F4.1) proven across apps and stores before release: one query over the shared store returns every app's matching lines and groups an error repeated in two apps as one issue with its count; the 5.0 release (F4.2) requires this membrane (R51) | ede9f3a |
 | M.LOGS-T78 | 2026-12-01 | fix | closed | MindAtticSqliteSink's constructor does file I/O outside any try, so an unwritable DbPath fails host startup against LAW-3; defer the schema to the first flush as the SQL Server sink does | 9b35ca76662a63b12d6eaaf3ee225340a73bd7a6 |
 | M.LOGS-T79 | 2026-12-01 | fix | closed | BatchedLogSink.Dispose does not wait for a flush the timer already started, so a batch in flight when the host exits is lost (found by M.PSST-T17's run) | df10012214b8842cf7af5ba5726f84346d8b579f |
-| M.LOGS-T80 | 2026-12-03 | chore | open | Commit the regenerated docs/USER_STORIES.md before the workspace reset (MAT-T541) | — |
+| M.LOGS-T80 | 2026-12-03 | chore | closed | Commit the regenerated docs/USER_STORIES.md before the workspace reset (MAT-T541) | 6296871 |
 | M.LOGS-T81 | 2026-12-03 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
-| M.LOGS-T82 | 2026-12-03 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
+| M.LOGS-T82 | 2026-12-03 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
