@@ -22,7 +22,7 @@ take its host down, and canon docs that describe both stores and every consumer.
 ### 2.1 In the product
 - The `MindAttic.Log` library: schema, `AddMindAtticLog`/`WriteToMindAtticLog`, the store registry, the SQLite and
   SQL Server sinks, retention and the SQLite-to-SQL-Server migrator.
-- `MindAttic.Log.Reader`: the WPF + WebView2 reader, deployed to `R:\MindAttic\Apps\MindAttic.Log`.
+- `MindAttic.Log.Reader`: the WPF + WebView2 reader, deployed to `<Release folder>\MindAttic.Log`.
 - The package on `C:\LocalNuGet` and the docs (`BIBLE.md`, `MIGRATION.md`, `overview.md`).
 
 ### 2.2 Never in the product
@@ -68,7 +68,7 @@ Status is **built** (closed ticket, with evidence) or **MS-n**: the milestone in
 - **S1.3.2 Reader settings in Vault Desktop** — M.LOGS-T20 — built. As the owner, the Reader's settings and keys
   live in Vault.Desktop.
 - **S1.3.3 Reader deploys to R:** — M.LOGS-T55 — built. As the owner, I deploy and run the Reader from
-  `R:\MindAttic\Apps\MindAttic.Log` through the shared run menu. Evidence: 5af4b5d.
+  `<Release folder>\MindAttic.Log` through the shared run menu. Evidence: 5af4b5d.
 #### F1.4 Package 3.0 — M.LOGS-T56 — built
 - **S1.4.1 3.0.0 on the local feed** — M.LOGS-T57 — built. As a consuming app, I reference 3.0.0 (with snupkg)
   from `C:\LocalNuGet`. Evidence: `C:\LocalNuGet\MindAttic.Log.3.0.0.nupkg`.

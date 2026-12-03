@@ -15,7 +15,7 @@ The one logging pipeline for every MindAttic app: a strict schema written throug
 ## 2. The milestone: MindAttic.Log 4.0 {#milestone}
 - **Milestone:** MS-50, "MindAttic.Log 4.0: two stores, guarded sink"
 - **Published means:** `MindAttic.Log.4.0.0.nupkg` on `C:\LocalNuGet`; the Reader deploys to
-  `R:\MindAttic\Apps\MindAttic.Log`.
+  `<Release folder>\MindAttic.Log`.
 - **The natural stopping point:** the SQL Server store, the store registry and the SQLite-to-SQL-Server migrator
   landed after 3.0.0 was packed, so no consumer has them yet. Releasing them as 4.0.0, with the never-throw sink
   contract under test and the canon docs describing both stores, leaves a complete logging library.
