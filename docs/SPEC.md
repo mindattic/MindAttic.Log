@@ -109,6 +109,32 @@ in the page).
   - F M.LOGS-T59 Search and issue grouping / S M.LOGS-T60 Find and group failures (requires the 4.0.0 package M.LOGS-T42; Prose's PRS-T1407 requires it). Given the shared SQL Server log store, when I search by app, level or text, then matching lines return in seconds and identical errors appear as one issue with its count.
   - F M.LOGS-T61 Polish and release 5.0 / S M.LOGS-T62 Log 5.0 released
 
+### Electron app (MAT-T587)
+- **E M.LOGS-T85 Log Reader Electron app** (priority 800). `MindAttic.Log.Reader.Electron.exe`, an Electron + React
+  log viewer on the shared kit (`@mindattic/electron-*`) over a headless `MindAttic.Log.Reader.UiHost` built on
+  `MindAttic.Components.Electron.Host`. The WPF + WebView2 Reader (F1.3) stays installed beside it. Tasks verify by
+  build only (`dotnet build`, `npm run build`, `tsc`).
+  - F M.LOGS-T86 Headless reader and UiHost (790)
+    - S M.LOGS-T90 Reader services without WPF: `Services/*` move to `MindAttic.Log.Reader.Core` (net10.0), referenced
+      by the WPF Reader and the UiHost (task M.LOGS-T91).
+    - S M.LOGS-T93 UiHost serves log queries: `apps.list`, `app.select`, `settings.get`, `logs.query` over the kit
+      Bridge, never exposing a store path (task M.LOGS-T94).
+    - S M.LOGS-T95 Log Reader Electron on paper: this section (task M.LOGS-T99).
+  - F M.LOGS-T101 Electron app scaffold (780)
+    - S M.LOGS-T102 The Electron app starts and connects: kit scaffold, standard shell, starts or reuses the UiHost
+      (tasks M.LOGS-T103, M.LOGS-T104).
+  - F M.LOGS-T105 Log viewer page (770), replacing `MainWindow.xaml(.cs)` and `wwwroot/index.html`, `app.js`, `app.css`
+    - S M.LOGS-T106 App picker and filters at parity (task M.LOGS-T107).
+    - S M.LOGS-T108 Results grid, issues panel and detail pane at parity (task M.LOGS-T109).
+  - No desktop-integration feature: the WPF Reader has no tray, global shortcut, deep link, single-instance guard or
+    saved window state to carry over.
+  - F M.LOGS-T110 Build and release beside WPF (760)
+    - S M.LOGS-T111 Electron ships beside WPF: `run.ps1` builds the UiHost and Electron app in Release and /release
+      copies them to `R:\Apps\MindAttic.Log\` beside the WPF exe (task M.LOGS-T112).
+  - F M.LOGS-T113 Parity check and default switch (750)
+    - S M.LOGS-T114 Parity recorded: every control and message of the Reader page checked (task M.LOGS-T115).
+    - S M.LOGS-T116 Electron is the default after the parity record; the WPF Reader stays installed (task M.LOGS-T117).
+
 ## 5. Non-functional requirements
 - .NET 9 and 10; SQLite (WAL) and SQL Server; no dependency on MindAttic.Vault (the host computes `DbPath`).
 - A logging failure never propagates into the host (M.LOGS-LAW-3).
@@ -129,3 +155,4 @@ Platform concerns it uses (`docs/ECOSYSTEM.md`): settings and paths — **MindAt
 | 2026-11-30 | MAT-T462 single-source pass: 3 renamed, 0 buckets, 1 requires added, 0 platform re-points | MAT-T465 |
 | 2026-11-30 | MAT-T477 owner story for Prose | MAT-T477 |
 | 2026-12-01 | Build-up plan phase: comb 23 of 43 to 43 of 43 by reading; built M.LOGS-T63 to T66; debt T67 to T71; fixes T72, T73; membranes T74 to T77 | MAT-T484 |
+| 2026-12-07 | Electron app section: Log Reader Electron app epic M.LOGS-T85 planned beside the WPF Reader | M.LOGS-T99 |
