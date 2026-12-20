@@ -15,7 +15,7 @@ body,
   padding: 0 var(--ma-space-3) var(--ma-space-3);
 }
 
-.logs-toolbar {
+.logs-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -23,16 +23,20 @@ body,
   padding: var(--ma-space-2) 0;
 }
 
-.logs-toolbar > .ma-form-row {
+.logs-bar > .ma-form-row {
   align-items: center;
   gap: var(--ma-space-2);
 }
 
-.logs-toolbar > .ma-form-row > .ma-form-row__label {
+.logs-bar > .ma-form-row > .ma-form-row__label {
   flex: 0 0 auto;
   padding-top: 0;
 }
 
 .logs-muted {
   color: var(--ma-muted);
+}
+
+.logs-error {
+  color: var(--ma-bad);
 }
