@@ -8,6 +8,13 @@
     <IsPackable>false</IsPackable>
     <ElectronApp>$(MSBuildProjectDirectory)\..\MindAttic.Log.Reader.Electron</ElectronApp>
     <ContractGenerator>$(ElectronApp)\node_modules\@mindattic\electron-bridge\bin\mindattic-contract.mjs</ContractGenerator>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!-- The deployed UiHost is one file, as ProcessLogger's (PL-T123): R:\Apps is a slow USB disk, and hundreds of loose
+       runtime files make its first start slow. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <PublishSingleFile>true</PublishSingleFile>
   </PropertyGroup>
 
   <ItemGroup>

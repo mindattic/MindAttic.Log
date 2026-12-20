@@ -41,8 +41,7 @@ $ErrorActionPreference = 'Stop'
 
 # The override block: every key is optional; delete what you don't need. See deploy-lib.ps1's header for each key.
 $Override = @{
-    Exe  = 'MindAttic.Log.Reader.exe'
-    Plan = @{ Kind = 'dotnet'; Projects = @("$PSScriptRoot\MindAttic.Log.Reader\MindAttic.Log.Reader.csproj") }
+    Exe = 'MindAttic.Log.Reader.Electron.exe'
 }
 
 function Find-DeployLib {

@@ -1,0 +1,6 @@
+{
+  "kind": "electron",
+  "app": "src/MindAttic.Log.Reader.Electron",
+  "uiHost": "src/MindAttic.Log.Reader.UiHost/MindAttic.Log.Reader.UiHost.csproj",
+  "beside": ["MindAttic.Log.Reader/MindAttic.Log.Reader.csproj"]
+}

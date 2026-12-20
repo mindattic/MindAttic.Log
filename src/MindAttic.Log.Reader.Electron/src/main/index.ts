@@ -8,5 +8,6 @@ void createApp({
   backend: {
     appName: "MindAttic.Log.Reader",
     devPath: "../MindAttic.Log.Reader.UiHost/bin/Debug/net10.0/MindAttic.Log.Reader.UiHost.exe",
+    discoveryTimeoutMs: 90_000,
   },
 });

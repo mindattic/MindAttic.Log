@@ -4,6 +4,8 @@ export default {
   main: { bundle: [/^@mindattic\//] },
   builder: {
     appId: "com.mindattic.log.reader",
+    icon: "../../assets/icon.ico",
+    version: "2",
     config: { productName: "MindAttic.Log.Reader.Electron", executableName: "MindAttic.Log.Reader.Electron" },
   },
 };
