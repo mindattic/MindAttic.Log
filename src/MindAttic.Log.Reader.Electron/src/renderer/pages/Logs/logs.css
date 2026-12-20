@@ -40,3 +40,31 @@ body,
 .logs-error {
   color: var(--ma-bad);
 }
+
+.logs-issues {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ma-space-1);
+  padding-bottom: var(--ma-space-2);
+}
+
+.logs-issues__grid {
+  height: 30vh;
+}
+
+.logs-main {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--ma-space-2);
+  min-height: 0;
+}
+
+.logs-grid {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.logs-detail {
+  flex: 0 0 480px;
+  overflow: auto;
+}
