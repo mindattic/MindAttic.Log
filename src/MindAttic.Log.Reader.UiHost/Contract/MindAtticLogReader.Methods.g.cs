@@ -15,7 +15,15 @@ namespace MindAttic.Log.Reader.Contract;
 /// <summary>The MindAtticLogReader host methods. Register an implementation in DI and map it with MapHostMethods&lt;IMindAtticLogReaderMethods&gt;().</summary>
 public interface IMindAtticLogReaderMethods
 {
-    /// <summary>Greets the name and counts the greeting.</summary>
-    [HostMethod(MindAtticLogReaderMethodNames.AppGreet)]
-    Task<AppGreetResult> AppGreetAsync(AppGreetParams parameters, CancellationToken cancellationToken);
+    /// <summary>Every app in every log store, '(every app)' first when there is any (was ready, then onApps).</summary>
+    [HostMethod(MindAtticLogReaderMethodNames.LogreaderAppsList)]
+    Task<LogreaderAppsListResult> LogreaderAppsListAsync(LogreaderAppsListParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Saves the app shown at start, LastAppId (was selectApp).</summary>
+    [HostMethod(MindAtticLogReaderMethodNames.LogreaderAppSelect)]
+    Task<LogreaderAppSelectResult> LogreaderAppSelectAsync(LogreaderAppSelectParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>The entries the filter keeps in one source or every source, and their errors grouped (was query, then onResults and onIssues).</summary>
+    [HostMethod(MindAtticLogReaderMethodNames.LogreaderLogsQuery)]
+    Task<LogreaderLogsQueryResult> LogreaderLogsQueryAsync(LogreaderLogsQueryParams parameters, CancellationToken cancellationToken);
 }

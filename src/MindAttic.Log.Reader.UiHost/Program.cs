@@ -8,7 +8,4 @@ builder.AddContract<IMindAtticLogReaderMethods, AppMethods>();
 
 var app = builder.Build();
 app.MapElectronHost();
-app.Services.GetRequiredService<IElectronState>().Set(
-    MindAtticLogReaderStatePaths.AppStatus,
-    new AppStatusState(DateTimeOffset.UtcNow.ToString("O"), 0));
 app.Run();

@@ -1,18 +1,12 @@
-import { Button, EmptyState } from "@mindattic/electron-react";
+import { EmptyState } from "@mindattic/electron-react";
 import { host } from "../host";
 
 export function LogsPage() {
-  const status = host.useHostState("app.status");
-  const greet = host.useHostCall("app.greet");
+  const settings = host.useHostState("logreader.settings");
   return (
     <EmptyState
-      title={greet.data?.text ?? "MindAttic.Log Reader"}
-      description={status ? `Greetings since ${status.startedAt}: ${status.greetings.toLocaleString()}` : "Connecting to the backend..."}
-      actions={
-        <Button disabled={greet.loading} onClick={() => void greet.call({ name: "MindAttic.Log Reader" })}>
-          Say hello
-        </Button>
-      }
+      title="MindAttic.Log Reader"
+      description={settings ? `Last app: ${settings.lastAppId ?? "(none)"}` : "Connecting to the backend..."}
     />
   );
 }

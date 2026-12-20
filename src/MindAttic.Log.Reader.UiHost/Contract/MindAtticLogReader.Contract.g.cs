@@ -10,27 +10,85 @@ using System.Text.Json.Serialization;
 
 namespace MindAttic.Log.Reader.Contract;
 
-public sealed record AppGreetParams(
-    [property: JsonPropertyName("name")] string Name);
+public sealed record LogreaderAppsListParams();
 
-public sealed record AppGreetResult(
-    [property: JsonPropertyName("text")] string Text);
+/// <param name="Key">The id the renderer sends back; '*' searches every app.</param>
+/// <param name="Label">Where the logs live, without credentials.</param>
+public sealed record LogreaderAppsListResultSourcesItem(
+    [property: JsonPropertyName("key")] string Key,
+    [property: JsonPropertyName("store")] string Store,
+    [property: JsonPropertyName("appId")] string AppId,
+    [property: JsonPropertyName("label")] string Label);
 
-/// <param name="StartedAt">ISO 8601 UTC time.</param>
-public sealed record AppStatusState(
-    [property: JsonPropertyName("startedAt")] string StartedAt,
-    [property: JsonPropertyName("greetings")] long Greetings);
+public sealed record LogreaderAppsListResult(
+    [property: JsonPropertyName("sources")] IReadOnlyList<LogreaderAppsListResultSourcesItem> Sources);
+
+/// <param name="Key">A source key from apps.list.</param>
+public sealed record LogreaderAppSelectParams(
+    [property: JsonPropertyName("key")] string Key);
+
+public sealed record LogreaderAppSelectResult();
+
+public sealed record LogreaderLogsQueryParamsFilter(
+    [property: JsonPropertyName("sinceUtc"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? SinceUtc = null,
+    [property: JsonPropertyName("untilUtc"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? UntilUtc = null,
+    [property: JsonPropertyName("minLevel"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? MinLevel = null,
+    [property: JsonPropertyName("application"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Application = null,
+    [property: JsonPropertyName("category"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Category = null,
+    [property: JsonPropertyName("searchText"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? SearchText = null,
+    [property: JsonPropertyName("maxResults"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? MaxResults = null);
+
+/// <param name="SourceKey">A source key from apps.list, or '*'.</param>
+public sealed record LogreaderLogsQueryParams(
+    [property: JsonPropertyName("sourceKey")] string SourceKey,
+    [property: JsonPropertyName("filter")] LogreaderLogsQueryParamsFilter Filter);
+
+/// <param name="TimestampUtc">ISO 8601 UTC time.</param>
+/// <param name="Level">LogSeverity: 0 Verbose, 1 Debug, 2 Information, 3 Warning, 4 Error, 5 Fatal.</param>
+public sealed record LogreaderLogsQueryResultEntriesItem(
+    [property: JsonPropertyName("id")] long Id,
+    [property: JsonPropertyName("timestampUtc")] string TimestampUtc,
+    [property: JsonPropertyName("level")] long Level,
+    [property: JsonPropertyName("application")] string Application,
+    [property: JsonPropertyName("category")] string? Category,
+    [property: JsonPropertyName("message")] string Message,
+    [property: JsonPropertyName("messageTemplate")] string? MessageTemplate,
+    [property: JsonPropertyName("exception")] string? Exception,
+    [property: JsonPropertyName("propertiesJson")] string? PropertiesJson,
+    [property: JsonPropertyName("correlationId")] string? CorrelationId,
+    [property: JsonPropertyName("machineName")] string? MachineName);
+
+/// <param name="Level">LogSeverity: 0 Verbose, 1 Debug, 2 Information, 3 Warning, 4 Error, 5 Fatal.</param>
+/// <param name="FirstSeenUtc">ISO 8601 UTC time.</param>
+/// <param name="LastSeenUtc">ISO 8601 UTC time.</param>
+public sealed record LogreaderLogsQueryResultIssuesItem(
+    [property: JsonPropertyName("shape")] string Shape,
+    [property: JsonPropertyName("level")] long Level,
+    [property: JsonPropertyName("count")] long Count,
+    [property: JsonPropertyName("applications")] IReadOnlyList<string> Applications,
+    [property: JsonPropertyName("firstSeenUtc")] string FirstSeenUtc,
+    [property: JsonPropertyName("lastSeenUtc")] string LastSeenUtc,
+    [property: JsonPropertyName("sampleMessage")] string SampleMessage);
+
+public sealed record LogreaderLogsQueryResult(
+    [property: JsonPropertyName("entries")] IReadOnlyList<LogreaderLogsQueryResultEntriesItem> Entries,
+    [property: JsonPropertyName("issues")] IReadOnlyList<LogreaderLogsQueryResultIssuesItem> Issues);
+
+public sealed record LogreaderSettingsState(
+    [property: JsonPropertyName("lastAppId")] string? LastAppId);
 
 /// <summary>The wire name of each method.</summary>
 public static class MindAtticLogReaderMethodNames
 {
-    public const string AppGreet = "app.greet";
+    public const string LogreaderAppsList = "logreader.apps.list";
+    public const string LogreaderAppSelect = "logreader.app.select";
+    public const string LogreaderLogsQuery = "logreader.logs.query";
 }
 
 /// <summary>Each state path.</summary>
 public static class MindAtticLogReaderStatePaths
 {
-    public const string AppStatus = "app.status";
+    public const string LogreaderSettings = "logreader.settings";
 }
 
 /// <summary>Each event name, without the event. prefix (ElectronEvents.Publish takes it so).</summary>

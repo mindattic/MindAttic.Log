@@ -3,49 +3,341 @@
   "$id": "urn:mindattic:contract:MindAtticLogReader",
   "title": "MindAtticLogReader contract",
   "methods": {
-    "app.greet": {
-      "description": "Greets the name and counts the greeting.",
+    "logreader.apps.list": {
+      "description": "Every app in every log store, '(every app)' first when there is any (was ready, then onApps).",
       "params": {
         "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
         "properties": {
-          "name": {
-            "type": "string"
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "description": "The id the renderer sends back; '*' searches every app."
+                },
+                "store": {
+                  "type": "string"
+                },
+                "appId": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "Where the logs live, without credentials."
+                }
+              },
+              "required": [
+                "key",
+                "store",
+                "appId",
+                "label"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
-          "name"
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "logreader.app.select": {
+      "description": "Saves the app shown at start, LastAppId (was selectApp).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "A source key from apps.list."
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "logreader.logs.query": {
+      "description": "The entries the filter keeps in one source or every source, and their errors grouped (was query, then onResults and onIssues).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "sourceKey": {
+            "type": "string",
+            "description": "A source key from apps.list, or '*'."
+          },
+          "filter": {
+            "type": "object",
+            "properties": {
+              "sinceUtc": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "ISO 8601 UTC time."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "untilUtc": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "ISO 8601 UTC time."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minLevel": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "LogSeverity: 0 Verbose, 1 Debug, 2 Information, 3 Warning, 4 Error, 5 Fatal."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "application": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "category": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "Contains."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "searchText": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "Message contains."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "maxResults": {
+                "type": "integer",
+                "description": "Rows to load; 500 when left out."
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "sourceKey",
+          "filter"
         ],
         "additionalProperties": false
       },
       "result": {
         "type": "object",
         "properties": {
-          "text": {
-            "type": "string"
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "timestampUtc": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                },
+                "level": {
+                  "type": "integer",
+                  "description": "LogSeverity: 0 Verbose, 1 Debug, 2 Information, 3 Warning, 4 Error, 5 Fatal."
+                },
+                "application": {
+                  "type": "string"
+                },
+                "category": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                },
+                "messageTemplate": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "exception": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "propertiesJson": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "correlationId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "machineName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "timestampUtc",
+                "level",
+                "application",
+                "category",
+                "message",
+                "messageTemplate",
+                "exception",
+                "propertiesJson",
+                "correlationId",
+                "machineName"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "shape": {
+                  "type": "string"
+                },
+                "level": {
+                  "type": "integer",
+                  "description": "LogSeverity: 0 Verbose, 1 Debug, 2 Information, 3 Warning, 4 Error, 5 Fatal."
+                },
+                "count": {
+                  "type": "integer"
+                },
+                "applications": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "firstSeenUtc": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                },
+                "lastSeenUtc": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                },
+                "sampleMessage": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "shape",
+                "level",
+                "count",
+                "applications",
+                "firstSeenUtc",
+                "lastSeenUtc",
+                "sampleMessage"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
-          "text"
+          "entries",
+          "issues"
         ],
         "additionalProperties": false
       }
     }
   },
   "state": {
-    "app.status": {
+    "logreader.settings": {
       "type": "object",
       "properties": {
-        "startedAt": {
-          "type": "string",
-          "description": "ISO 8601 UTC time."
-        },
-        "greetings": {
-          "type": "integer"
+        "lastAppId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "The source key to select at start."
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
-        "startedAt",
-        "greetings"
+        "lastAppId"
       ],
       "additionalProperties": false
     }
