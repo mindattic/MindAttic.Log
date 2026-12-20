@@ -95,3 +95,17 @@ The page posts `{ action, ... }` with `window.chrome.webview.postMessage` (`app.
 | `onResults` | after `query` | `entries` in the result of `logs.query` |
 | `onIssues` | after `query` | `issues` in the result of `logs.query` |
 | `onError` | any handler that threw, an unknown source key | the call's JSON-RPC error |
+
+## The UiHost
+
+`src/MindAttic.Log.Reader.UiHost` serves the contract (M.LOGS-T94). It composes the same services as the WPF
+`App.xaml.cs` (Vault files, `ReaderSettings`, `ReaderSettingsStore`, `LogQueryService`), and both hosts run the
+page's calls through `MindAttic.Log.Reader.Core/Services/ReaderSession.cs`, which holds what the WPF code-behind
+did: the key-to-source map, `LastAppId`, and one source or every source plus `LogIssues.Group`.
+
+| Method or path | UiHost |
+|---|---|
+| `logreader.apps.list` | `ReaderSession.ListApps` |
+| `logreader.app.select` | `ReaderSession.SelectApp`, then publishes `logreader.settings` again |
+| `logreader.logs.query` | `ReaderSession.QueryAsync`; an unknown key or a bad time is a JSON-RPC invalid-params error |
+| `logreader.settings` | `SettingsStatePublisher`: published at start and after each select |
