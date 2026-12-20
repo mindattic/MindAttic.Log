@@ -47,6 +47,7 @@ public sealed class SqlServerLogStoreReader : ILogStoreReader
 
     public async Task<IReadOnlyList<LogEntry>> QueryAsync(LogSource source, LogFilter filter, CancellationToken cancel = default)
     {
+        var results = new List<LogEntry>();
         try
         {
             await using var connection = new SqlConnection(source.Path);
@@ -63,11 +64,11 @@ public sealed class SqlServerLogStoreReader : ILogStoreReader
                 ORDER BY TimestampUtc DESC;
                 """;
 
-            var results = new List<LogEntry>();
             await using var reader = await command.ExecuteReaderAsync(cancel);
             while (await reader.ReadAsync(cancel)) results.Add(LogRows.Read(reader));
             return results;
         }
+        catch (Exception) when (cancel.IsCancellationRequested) { return results; } // out of time: the newest matches read so far
         catch (Exception ex) when (ex is SqlException or ArgumentException or InvalidOperationException)
         {
             return []; // unreachable server or not a MindAttic.Log database — skip quietly

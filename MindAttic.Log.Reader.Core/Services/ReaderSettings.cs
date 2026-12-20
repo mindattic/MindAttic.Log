@@ -20,4 +20,10 @@ public sealed class ReaderSettings
         Help = "One connection string per line, e.g. Server=localhost;Integrated Security=true;TrustServerCertificate=true. The database defaults to MindAttic.Log. Every app logging there shows in the app list. Leave empty to read only the SQLite files.")]
     [Multiline]
     public string? SqlServerDatabases { get; set; }
+
+    /// <summary>How long the every-app search gives each app's store before it keeps the newest
+    /// matches found so far and moves on (M.LOGS-T127).</summary>
+    [Setting("Every-app search seconds per app", Group = "General", Order = 3,
+        Help = "When searching every app, each app's log gets this many seconds; a big log that is still searching then shows the newest matches it found. Higher finds more in big logs but answers slower.")]
+    public int SearchSecondsPerApp { get; set; } = 5;
 }

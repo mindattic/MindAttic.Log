@@ -22,6 +22,18 @@ export function LogsPage() {
   const [detail, setDetail] = useState<LogEntry>();
 
   useEffect(() => {
+    const onRejection = (event: PromiseRejectionEvent) => {
+      event.preventDefault();
+      const reason: unknown = event.reason;
+      setProblem(reason instanceof Error ? reason.message : String(reason));
+    };
+    window.addEventListener("unhandledrejection", onRejection);
+    return () => {
+      window.removeEventListener("unhandledrejection", onRejection);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!connected) return;
     void apps.call({});
     // eslint-disable-next-line react-hooks/exhaustive-deps

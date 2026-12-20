@@ -52,6 +52,18 @@ public class LampReaderSettingsTests
     }
 
     [Test]
+    public void Setting_SearchSecondsPerApp_DefaultsToFiveSecondsAndRoundTrips()
+    {
+        var store = NewStore();
+        var s = store.LoadOrSeed();
+        Assert.That(s.SearchSecondsPerApp, Is.EqualTo(5));
+        s.SearchSecondsPerApp = 12;
+        store.Save(s);
+        Assert.That(NewStore().Load().SearchSecondsPerApp, Is.EqualTo(12));
+        Assert.That(SettingsManifestBuilder.Build<ReaderSettings>().Find("MindAttic:Settings:MindAttic.Log.Reader:searchSecondsPerApp"), Is.Not.Null);
+    }
+
+    [Test]
     public void EverySettingHasItsOwnTest()
     {
         var tested = GetType().GetMethods().Select(m => m.Name).Where(n => n.StartsWith("Setting_")).ToList();

@@ -44,9 +44,12 @@ public sealed class SqliteLogStoreReader : ILogStoreReader
         }.ToString();
 
         await using var connection = new SqliteConnection(connectionString);
+        var results = new List<LogEntry>();
         try
         {
             await connection.OpenAsync(cancel);
+            // Microsoft.Data.Sqlite runs synchronously, so a cancelled search stops the statement itself.
+            await using var interrupt = cancel.Register(() => SQLitePCL.raw.sqlite3_interrupt(connection.Handle));
 
             var (where, parameters) = BuildWhere(filter);
             var sql = $"""
@@ -62,11 +65,11 @@ public sealed class SqliteLogStoreReader : ILogStoreReader
             foreach (var (name, value) in parameters) command.Parameters.AddWithValue(name, value);
             command.Parameters.AddWithValue("$maxResults", filter.MaxResults);
 
-            var results = new List<LogEntry>();
             await using var reader = await command.ExecuteReaderAsync(cancel);
             while (await reader.ReadAsync(cancel)) results.Add(LogRows.Read(reader));
             return results;
         }
+        catch (Exception) when (cancel.IsCancellationRequested) { return results; } // out of time: the newest matches read so far
         catch (SqliteException) { return []; } // e.g. not a MindAttic.Log database — skip quietly
     }
 

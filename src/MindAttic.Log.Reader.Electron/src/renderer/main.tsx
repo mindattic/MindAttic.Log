@@ -9,4 +9,4 @@ const app = defineApp({
   pages: [{ id: "logs", title: "Logs", path: "/", component: LogsPage }],
 });
 
-mountApp(app, "#root", { contract, role: "electron" });
+mountApp(app, "#root", { contract, role: "electron", deepLinks: false });

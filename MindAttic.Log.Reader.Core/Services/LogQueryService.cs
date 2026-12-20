@@ -33,12 +33,22 @@ public sealed class LogQueryService(ReaderSettingsStore? settingsStore = null, I
             .ToList();
     }
 
-    /// <summary>Searches every given source at once with the same filter (M.LOGS-T60): each store is
-    /// queried in parallel, and the newest <see cref="LogFilter.MaxResults"/> matches across all of
+    /// <summary>Searches every given source at once with the same filter (M.LOGS-T60): the stores are
+    /// queried in parallel on worker threads (SQLite's async calls run synchronously), each for at
+    /// most <see cref="ReaderSettings.SearchSecondsPerApp"/>, after which it keeps the newest matches
+    /// it found (M.LOGS-T127). The newest <see cref="LogFilter.MaxResults"/> matches across all of
     /// them come back. A source that fails contributes nothing, as in <see cref="QueryAsync"/>.</summary>
     public async Task<IReadOnlyList<LogEntry>> SearchAsync(IEnumerable<LogSource> sources, LogFilter filter, CancellationToken cancel = default)
     {
-        var perSource = await Task.WhenAll(sources.Select(source => QueryAsync(source, filter, cancel)));
+        var perApp = TimeSpan.FromSeconds(Math.Max(1, (settingsStore?.Load() ?? new ReaderSettings()).SearchSecondsPerApp));
+        var list = sources.ToList();
+        var perSource = new IReadOnlyList<LogEntry>[list.Count];
+        await Parallel.ForEachAsync(Enumerable.Range(0, list.Count), cancel, async (i, token) =>
+        {
+            using var cap = CancellationTokenSource.CreateLinkedTokenSource(token);
+            cap.CancelAfter(perApp);
+            perSource[i] = await QueryAsync(list[i], filter, cap.Token);
+        });
         return perSource
             .SelectMany(entries => entries)
             .OrderByDescending(entry => entry.TimestampUtc)
