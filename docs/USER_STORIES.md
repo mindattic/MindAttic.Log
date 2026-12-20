@@ -255,3 +255,50 @@ updated: 2026-10-14
 | M.LOGS-T80 | 2026-12-03 | chore | closed | Commit the regenerated docs/USER_STORIES.md before the workspace reset (MAT-T541) | 6296871 |
 | M.LOGS-T81 | 2026-12-03 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
 | M.LOGS-T82 | 2026-12-03 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
+| M.LOGS-T83 | 2026-12-03 | fix | closed | Use the Release folder: one flat Release deploy, no C:\Apps or Debug/Release paths (MAT-T550) | 3486e23 |
+| M.LOGS-T84 | 2026-12-03 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
+| M.LOGS-T85 | 2026-12-07 | feature | open | MindAttic.Log gets MindAttic.Log.Reader.Electron.exe, an Electron + React log viewer over a headless MindAttic.Log.Reader.UiHost, at parity or better with MindAttic.Log.Reader (WPF + WebView2), which stays installed beside it | — |
+| M.LOGS-T86 | 2026-12-07 | feature | open | The Reader's query services live in MindAttic.Log.Reader.Core and MindAttic.Log.Reader.UiHost serves them over the kit's Electron.Host with a documented contract | — |
+| M.LOGS-T87 | 2026-12-07 | feature | wont-do | The Reader's services live in a net10.0 library the WPF Reader and the UiHost both reference | duplicate of M.LOGS-T90 |
+| M.LOGS-T88 | 2026-12-07 | feature | wont-do | The Reader's services live in a net10.0 library the WPF Reader and the UiHost both reference | duplicate of M.LOGS-T90 |
+| M.LOGS-T89 | 2026-12-07 | feature | wont-do | The Reader's services live in a net10.0 library the WPF Reader and the UiHost both reference | duplicate of M.LOGS-T90 |
+| M.LOGS-T90 | 2026-12-07 | feature | closed | The Reader's services live in a net10.0 library the WPF Reader and the UiHost both reference | children done |
+| M.LOGS-T91 | 2026-12-07 | feature | closed | Create MindAttic.Log.Reader.Core and move the Reader services into it | 75c8aa9 |
+| M.LOGS-T92 | 2026-12-07 | feature | wont-do | MindAttic.Log.Reader.UiHost serves app discovery and queries over the kit's Bridge, never exposing a source path | duplicate of M.LOGS-T93 |
+| M.LOGS-T93 | 2026-12-07 | feature | closed | MindAttic.Log.Reader.UiHost serves app discovery and queries over the kit's Bridge, never exposing a source path | children done |
+| M.LOGS-T94 | 2026-12-07 | feature | closed | Create MindAttic.Log.Reader.UiHost with apps.list, app.select, settings.get and logs.query | 9c69256 |
+| M.LOGS-T95 | 2026-12-07 | feature | closed | docs/SPEC.md names the Electron app's features and stories before code lands | a697d89 |
+| M.LOGS-T96 | 2026-12-07 | docs | wont-do | Add the Electron app section to docs/SPEC.md | duplicate of M.LOGS-T99 |
+| M.LOGS-T97 | 2026-12-07 | docs | wont-do | Add the Electron app section to docs/SPEC.md | duplicate of M.LOGS-T99 |
+| M.LOGS-T98 | 2026-12-07 | docs | wont-do | Add the Electron app section to docs/SPEC.md | duplicate of M.LOGS-T99 |
+| M.LOGS-T99 | 2026-12-07 | docs | closed | Add the Electron app section to docs/SPEC.md | a697d89 |
+| M.LOGS-T100 | 2026-12-07 | docs | wont-do | Add the Electron app section to docs/SPEC.md | duplicate of M.LOGS-T99 |
+| M.LOGS-T101 | 2026-12-07 | feature | open | MindAttic.Log.Reader.Electron exists on the kit, opens the standard shell, and starts or reuses the UiHost | — |
+| M.LOGS-T102 | 2026-12-07 | feature | closed | MindAttic.Log.Reader.Electron opens the kit shell and connects to the UiHost | children done |
+| M.LOGS-T103 | 2026-12-07 | feature | closed | Scaffold MindAttic.Log.Reader.Electron with the kit | 14d5648 |
+| M.LOGS-T104 | 2026-12-07 | feature | closed | Electron main starts or reuses the Reader UiHost and the renderer lists apps | c030c0b |
+| M.LOGS-T105 | 2026-12-07 | feature | open | The app picker, filters, results grid, issues panel and detail pane work in Electron at parity or better | — |
+| M.LOGS-T106 | 2026-12-07 | feature | closed | The app picker and filter bar in Electron at parity | children done |
+| M.LOGS-T107 | 2026-12-07 | feature | closed | Build the app picker and filter bar | 15af168 |
+| M.LOGS-T108 | 2026-12-07 | feature | closed | The results grid, issues panel and detail pane in Electron at parity | children done |
+| M.LOGS-T109 | 2026-12-07 | feature | closed | Build the results grid, issues panel and detail pane | ef7e6e9 |
+| M.LOGS-T110 | 2026-12-07 | feature | open | run.ps1 builds the UiHost and the Electron app in Release and /release copies them to R:\Apps\MindAttic.Log\ beside MindAttic.Log.Reader.exe | — |
+| M.LOGS-T111 | 2026-12-07 | feature | open | The Release build and deploy include MindAttic.Log.Reader.Electron.exe and the UiHost | — |
+| M.LOGS-T112 | 2026-12-07 | chore | open | Build and deploy the Electron app and UiHost from run.ps1 | — |
+| M.LOGS-T113 | 2026-12-07 | feature | open | A recorded parity check passes and the Electron app becomes the default Log Reader; the WPF Reader stays installed | — |
+| M.LOGS-T114 | 2026-12-07 | feature | open | A parity check of every control and message of the Reader page is recorded | — |
+| M.LOGS-T115 | 2026-12-07 | docs | open | Write the parity checklist and record the results | — |
+| M.LOGS-T116 | 2026-12-07 | feature | open | After the parity record, the Electron app is the default Log Reader and the WPF Reader stays | — |
+| M.LOGS-T117 | 2026-12-07 | chore | open | Make the Electron app the default entry and keep WPF | — |
+| M.LOGS-T118 | 2026-12-19 | feature | closed | Every caller of MindAttic.Log's WPF app is listed in docs/ELECTRON-PORT.md as kept, repointed or shimmed, and src/MindAttic.Log.Reader.Electron/contract.ts with its generated C# declares every method and state path the WPF UI uses (MAT-T732, mindattic-agent-standard/docs/ELECTRON-STANDARD.md section 8 feature 1) | children done |
+| M.LOGS-T119 | 2026-12-19 | docs | closed | MindAttic.Log: write docs/ELECTRON-PORT.md, the caller inventory for the Electron port (mindattic-agent-standard/docs/ELECTRON-STANDARD.md section 6): grep the workspace D:\Projects\MindAttic (plus R:\Apps shortcuts, Auto.GamePlay's TourGroup entries and MindAttic.Scheduler jobs) for the exe built from MindAttic.Log/MindAttic.Log.Reader (WPF frame around WebView2 wwwroot), its command-line switches, named pipes, mutexes, x:// protocol, app-bus source names and every x:Name/AutomationId a tour, test or doc names; list each with file:line and mark it kept (UiHost or kit keeps it), repointed (a proposed task filed in the caller's repo) or shimmed (MindAttic.Components.Electron.Shim). Also record each WPF window/view with its XAML line count and the MainWindow size/min size for createApp({ window }). Also list the postMessage calls (ready, selectApp, query, onApps, onSettings, onResults, onIssues, onError) between wwwroot and MainWindow.xaml.cs. Acceptance: docs-only commit; the repo still builds (dotnet build) | f28cf98 |
+| M.LOGS-T120 | 2026-12-19 | feature | closed | MindAttic.Log: src/MindAttic.Log.Reader.Electron/contract.ts (defineContract) declares every call (<app>.<noun>.<verb>), state path (<app>.<noun>) and event the views of MindAttic.Log/MindAttic.Log.Reader (WPF frame around WebView2 wwwroot) use, read from its view models and code-behind, and the generated C# lands in src/MindAttic.Log.Reader.UiHost/Contract/; no method bodies yet (mindattic-agent-standard/docs/ELECTRON-STANDARD.md sections 2-3, feature 1). Acceptance: npm run typecheck in src/MindAttic.Log.Reader.Electron and dotnet build of the solution pass | 86c4e5f |
+| M.LOGS-T121 | 2026-12-19 | feature | open | MindAttic.Log.Reader.Electron.exe takes the WPF app's argv and deep links, tray and shortcuts where it had them, media roots and --tour safe demo state (MAT-T732, mindattic-agent-standard/docs/ELECTRON-STANDARD.md sections 3, 5 and 8 feature 5) | — |
+| M.LOGS-T122 | 2026-12-19 | feature | open | After the owner signs off the parity check (M.LOGS-T113), MindAttic.Log/MindAttic.Log.Reader (WPF frame around WebView2 wwwroot) with its tests, its MindAttic.Components.Wpf reference and App.xaml is deleted in one task and beside is removed from .agent/publish.json (MAT-T732 amends this epic's 'WPF stays installed'; mindattic-agent-standard/docs/ELECTRON-STANDARD.md section 1 rule 4) | — |
+| M.LOGS-T123 | 2026-12-19 | feature | closed | Callers and contract works as one: wire its stories together and prove the feature's acceptance end to end | children done |
+| M.LOGS-T124 | 2026-12-19 | feature | open | Headless reader and UiHost works as one: wire its stories together and prove the feature's acceptance end to end | — |
+| M.LOGS-T125 | 2026-12-19 | feature | closed | LogsPage reads the logreader.settings state, apps.list and a logs.query of the first source, run once in the built Electron app to prove the contract and UiHost work as one | e72942a |
+| M.LOGS-T126 | 2026-12-19 | feature | open | Log viewer page works as one: wire its stories together and prove the feature's acceptance end to end | — |
+| M.LOGS-T127 | 2026-12-19 | fix | closed | Reader.Electron: logs.query on '*' with a Message filter got no answer within the bridge's 30000 ms (35 stores, 2026-12-20 run); the every-app search must answer inside the call timeout or the UiHost raise it | a95de32 |
+| M.LOGS-T128 | 2026-12-19 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
+| M.LOGS-T129 | 2026-12-19 | feature | open | Intake works as one: wire its features together and prove the epic's acceptance end to end | — |
