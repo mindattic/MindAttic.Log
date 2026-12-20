@@ -17,7 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MindAttic.Log\MindAttic.Log.csproj" />
-    <ProjectReference Include="..\MindAttic.Log.Reader\MindAttic.Log.Reader.csproj" />
+    <ProjectReference Include="..\MindAttic.Log.Reader.Core\MindAttic.Log.Reader.Core.csproj" />
   </ItemGroup>
 
 </Project>

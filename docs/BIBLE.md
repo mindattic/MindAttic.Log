@@ -232,7 +232,7 @@ watermark.
 MindAttic.Log.Reader is a single-pane WPF `Microsoft.Web.WebView2` host (no AutoWebNav — that
 package drives/records a *third-party* page under automation, which a read-only log viewer never
 does). `LogQueryService` is the only thing that touches storage, and it does so through one
-`ILogStoreReader` per store (`MindAttic.Log.Reader/Services/ILogStoreReader.cs`), mirroring `ILogStore`:
+`ILogStoreReader` per store (`MindAttic.Log.Reader.Core/Services/ILogStoreReader.cs`), mirroring `ILogStore`:
 
 - `SqliteLogStoreReader` lists every subfolder of Vault's `Logging` bucket that has a
   `MindAttic.Log.db` and opens a chosen app's database **read-only**.
@@ -242,7 +242,7 @@ does). `LogQueryService` is the only thing that touches storage, and it does so 
 
 `DiscoverApps()` merges every reader's `LogSource`s (one app in one store) and drives the app switcher in
 `wwwroot/`; a reader whose listing throws is skipped and logged, and a SQL Server database that is down
-contributes no apps (M.LOGS-T72). The page never sees a connection string: `MindAttic.Log.Reader/Services/ReaderPage.cs`
+contributes no apps (M.LOGS-T72). The page never sees a connection string: `MindAttic.Log.Reader.Core/Services/ReaderPage.cs`
 sends it only a key, store, app id and label, and the host looks the source up by key (M.LOGS-T73).
 `MainWindow` is the JS↔C# bridge (`WebMessageReceived` in, `ExecuteScriptAsync` out), exactly the
 pattern Automata.App and KdpPublish already use.
@@ -299,7 +299,7 @@ site. (`MindAttic.Log/Sinks/BatchedLogSink.cs`.)
 ### {#M.LOGS-LAW-4} The Reader never writes.
 `MindAttic.Log.Reader` opens SQLite connections in `SqliteOpenMode.ReadOnly` and issues `SELECT`
 only, against SQL Server as well. It is a viewer, not a second writer that could race the app's own
-sink. (`MindAttic.Log.Reader/Services/SqliteLogStoreReader.cs`, `SqlServerLogStoreReader.cs`.)
+sink. (`MindAttic.Log.Reader.Core/Services/SqliteLogStoreReader.cs`, `SqlServerLogStoreReader.cs`.)
 
 ## 6. Glossary {#M.LOGS-§6}
 - **Standalone database** — an app's one `MindAttic.Log.db`, the default store (see §1.1 for the

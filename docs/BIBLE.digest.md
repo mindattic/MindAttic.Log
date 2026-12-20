@@ -135,7 +135,7 @@ site. (`MindAttic.Log/Sinks/BatchedLogSink.cs`.)
 ### {#M.LOGS-LAW-4} The Reader never writes.
 `MindAttic.Log.Reader` opens SQLite connections in `SqliteOpenMode.ReadOnly` and issues `SELECT`
 only, against SQL Server as well. It is a viewer, not a second writer that could race the app's own
-sink. (`MindAttic.Log.Reader/Services/SqliteLogStoreReader.cs`, `SqlServerLogStoreReader.cs`.)
+sink. (`MindAttic.Log.Reader.Core/Services/SqliteLogStoreReader.cs`, `SqlServerLogStoreReader.cs`.)
 
 ## Glossary
 

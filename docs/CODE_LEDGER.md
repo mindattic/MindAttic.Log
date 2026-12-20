@@ -18,17 +18,17 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `MindAttic.Log.Reader/MainWindow.xaml` | M.LOGS-T63 | assigned |  |
 | `MindAttic.Log.Reader/MainWindow.xaml.cs` | M.LOGS-T54 | assigned | the WebView bridge: browse (M.LOGS-T63) and app choice (M.LOGS-T20), both under F1.2 |
 | `MindAttic.Log.Reader/MindAttic.Log.Reader.csproj` | M.LOGS-T54 | assigned | build |
-| `MindAttic.Log.Reader/Services/ILogStoreReader.cs` | M.LOGS-T31 | assigned | credit stood |
-| `MindAttic.Log.Reader/Services/LogFilter.cs` | M.LOGS-T63 | assigned |  |
-| `MindAttic.Log.Reader/Services/LogIssues.cs` | M.LOGS-T60 | assigned | issue grouping (built by M.LOGS-T60; name credit to M.LOGS-T43 wrong) |
-| `MindAttic.Log.Reader/Services/LogQueryService.cs` | M.LOGS-T31 | assigned | credit stood |
-| `MindAttic.Log.Reader/Services/LogRows.cs` | M.LOGS-T31 | assigned | credit stood |
-| `MindAttic.Log.Reader/Services/LogSource.cs` | M.LOGS-T31 | assigned | credit stood |
-| `MindAttic.Log.Reader/Services/ReaderPage.cs` | M.LOGS-T73 | assigned | the only shapes sent to the page (built by fix M.LOGS-T73; name credit to M.LOGS-T31 wrong), every-app key from M.LOGS-T60 |
-| `MindAttic.Log.Reader/Services/ReaderSettings.cs` | M.LOGS-T20 | assigned | the Vault manifest is the story's subject; credit to M.LOGS-T31 wrong |
-| `MindAttic.Log.Reader/Services/ReaderSettingsStore.cs` | M.LOGS-T20 | assigned | credit stood |
-| `MindAttic.Log.Reader/Services/SqliteLogStoreReader.cs` | M.LOGS-T31 | assigned | credit stood; fix M.LOGS-T72 follows |
-| `MindAttic.Log.Reader/Services/SqlServerLogStoreReader.cs` | M.LOGS-T31 | assigned | credit stood; fix M.LOGS-T73 follows |
+| `MindAttic.Log.Reader.Core/Services/ILogStoreReader.cs` | M.LOGS-T31 | assigned | credit stood |
+| `MindAttic.Log.Reader.Core/Services/LogFilter.cs` | M.LOGS-T63 | assigned |  |
+| `MindAttic.Log.Reader.Core/Services/LogIssues.cs` | M.LOGS-T60 | assigned | issue grouping (built by M.LOGS-T60; name credit to M.LOGS-T43 wrong) |
+| `MindAttic.Log.Reader.Core/Services/LogQueryService.cs` | M.LOGS-T31 | assigned | credit stood |
+| `MindAttic.Log.Reader.Core/Services/LogRows.cs` | M.LOGS-T31 | assigned | credit stood |
+| `MindAttic.Log.Reader.Core/Services/LogSource.cs` | M.LOGS-T31 | assigned | credit stood |
+| `MindAttic.Log.Reader.Core/Services/ReaderPage.cs` | M.LOGS-T73 | assigned | the only shapes sent to the page (built by fix M.LOGS-T73; name credit to M.LOGS-T31 wrong), every-app key from M.LOGS-T60 |
+| `MindAttic.Log.Reader.Core/Services/ReaderSettings.cs` | M.LOGS-T20 | assigned | the Vault manifest is the story's subject; credit to M.LOGS-T31 wrong |
+| `MindAttic.Log.Reader.Core/Services/ReaderSettingsStore.cs` | M.LOGS-T20 | assigned | credit stood |
+| `MindAttic.Log.Reader.Core/Services/SqliteLogStoreReader.cs` | M.LOGS-T31 | assigned | credit stood; fix M.LOGS-T72 follows |
+| `MindAttic.Log.Reader.Core/Services/SqlServerLogStoreReader.cs` | M.LOGS-T31 | assigned | credit stood; fix M.LOGS-T73 follows |
 | `MindAttic.Log.Reader/wwwroot/` | M.LOGS-T63 | assigned | the browse and filter page |
 | `MindAttic.Log.slnx` | M.LOGS-T65 | assigned | build |
 | `MindAttic.Log.Tests/LampReaderSettingsTests.cs` | M.LOGS-T20 | assigned | the Reader settings tests only, since M.LOGS-T70 |
@@ -76,17 +76,17 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `MindAttic.Log.Reader/App.xaml.cs` | accounted | M.LOGS-T66 | assigned |  |
 | `MindAttic.Log.Reader/MainWindow.xaml` | accounted | M.LOGS-T63 | assigned |  |
 | `MindAttic.Log.Reader/MainWindow.xaml.cs` | accounted | M.LOGS-T54 | assigned |  |
-| `MindAttic.Log.Reader/Services/ILogStoreReader.cs` | accounted | M.LOGS-T31 | assigned |  |
-| `MindAttic.Log.Reader/Services/LogFilter.cs` | accounted | M.LOGS-T63 | assigned |  |
-| `MindAttic.Log.Reader/Services/LogIssues.cs` | accounted | M.LOGS-T60 | assigned |  |
-| `MindAttic.Log.Reader/Services/LogQueryService.cs` | accounted | M.LOGS-T31 | assigned |  |
-| `MindAttic.Log.Reader/Services/LogRows.cs` | accounted | M.LOGS-T31 | assigned |  |
-| `MindAttic.Log.Reader/Services/LogSource.cs` | accounted | M.LOGS-T31 | assigned |  |
-| `MindAttic.Log.Reader/Services/ReaderPage.cs` | accounted | M.LOGS-T73 | assigned |  |
-| `MindAttic.Log.Reader/Services/ReaderSettings.cs` | accounted | M.LOGS-T20 | assigned |  |
-| `MindAttic.Log.Reader/Services/ReaderSettingsStore.cs` | accounted | M.LOGS-T20 | assigned |  |
-| `MindAttic.Log.Reader/Services/SqliteLogStoreReader.cs` | accounted | M.LOGS-T31 | assigned |  |
-| `MindAttic.Log.Reader/Services/SqlServerLogStoreReader.cs` | accounted | M.LOGS-T31 | assigned |  |
+| `MindAttic.Log.Reader.Core/Services/ILogStoreReader.cs` | accounted | M.LOGS-T31 | assigned |  |
+| `MindAttic.Log.Reader.Core/Services/LogFilter.cs` | accounted | M.LOGS-T63 | assigned |  |
+| `MindAttic.Log.Reader.Core/Services/LogIssues.cs` | accounted | M.LOGS-T60 | assigned |  |
+| `MindAttic.Log.Reader.Core/Services/LogQueryService.cs` | accounted | M.LOGS-T31 | assigned |  |
+| `MindAttic.Log.Reader.Core/Services/LogRows.cs` | accounted | M.LOGS-T31 | assigned |  |
+| `MindAttic.Log.Reader.Core/Services/LogSource.cs` | accounted | M.LOGS-T31 | assigned |  |
+| `MindAttic.Log.Reader.Core/Services/ReaderPage.cs` | accounted | M.LOGS-T73 | assigned |  |
+| `MindAttic.Log.Reader.Core/Services/ReaderSettings.cs` | accounted | M.LOGS-T20 | assigned |  |
+| `MindAttic.Log.Reader.Core/Services/ReaderSettingsStore.cs` | accounted | M.LOGS-T20 | assigned |  |
+| `MindAttic.Log.Reader.Core/Services/SqliteLogStoreReader.cs` | accounted | M.LOGS-T31 | assigned |  |
+| `MindAttic.Log.Reader.Core/Services/SqlServerLogStoreReader.cs` | accounted | M.LOGS-T31 | assigned |  |
 | `MindAttic.Log.Reader/wwwroot/app.css` | accounted | M.LOGS-T63 | assigned |  |
 | `MindAttic.Log.Reader/wwwroot/app.js` | accounted | M.LOGS-T63 | assigned |  |
 | `MindAttic.Log.Reader/wwwroot/index.html` | accounted | M.LOGS-T63 | assigned |  |
