@@ -5,6 +5,15 @@ using MindAttic.Components.Electron.Host;
 using MindAttic.Vault.Configuration;
 using MindAttic.Vault.DependencyInjection;
 
+// The Electron app records this process's output in MindAttic.Log, so these lines show where a slow start spent its time
+// (M.LOGS-T134). No line at all means the process never reached Main: loading the exe, e.g. an antivirus scan of it.
+static void Mark(string step)
+{
+    using var self = System.Diagnostics.Process.GetCurrentProcess();
+    Console.WriteLine($"UiHost startup: {step} {(DateTime.Now - self.StartTime).TotalSeconds:F1} s after process start.");
+}
+
+Mark("Main entered");
 var builder = WebApplication.CreateBuilder(args);
 builder.AddElectronHost(host => host.SingleInstance = true);
 builder.Configuration.AddMindAtticVaultFiles();
@@ -19,6 +28,8 @@ builder.Services
 builder.AddContract<IMindAtticLogReaderMethods, AppMethods>();
 
 var app = builder.Build();
+Mark("host built");
 app.Services.GetRequiredService<ReaderSettingsStore>().LoadOrSeed();
+Mark("settings loaded");
 app.MapElectronHost();
 app.Run();

@@ -8,6 +8,8 @@ void createApp({
   backend: {
     appName: "MindAttic.Log.Reader",
     devPath: "../MindAttic.Log.Reader.UiHost/bin/Debug/net10.0/MindAttic.Log.Reader.UiHost.exe",
-    discoveryTimeoutMs: 90_000,
+    // A first start after a deploy on a busy machine can pass 90 s, and a timeout kills the UiHost and starts it cold
+    // again (M.LOGS-T134). A UiHost that exits is still reported at once.
+    discoveryTimeoutMs: 240_000,
   },
 });
