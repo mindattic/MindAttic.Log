@@ -8,7 +8,7 @@ ticket: M.LOGS-T115
 One line for each item in the stories of epic M.LOGS-T85: the old source, the Electron counterpart, the result.
 
 **Verdict, 2026-12-23: not at parity. The WPF Reader stays.** At the check, two items failed (Escape on the detail pane,
-since fixed by M.LOGS-T131, and `--write-settings-manifest`), the Electron app had no e2e specs, and
+since fixed by M.LOGS-T131, and `--write-settings-manifest`, since fixed by M.LOGS-T130), the Electron app had no e2e specs, and
 `docs/electron/CONTRACT.md` was missing. The owner's note on M.LOGS-T115 makes every item passing a condition of deleting the WPF version.
 
 ## How it was checked
@@ -37,7 +37,7 @@ WPF sources are under `MindAttic.Log.Reader/`, Electron sources under `src/MindA
 | No path to rewrite or connection string reaches the page | `ReaderPage` | the same `ReaderPage` | Pass (read) |
 | Every method listed in `docs/electron/CONTRACT.md` | (new) | `contract.ts`, `docs/ELECTRON-PORT.md` | **Fail**: the file does not exist (M.LOGS-T135) |
 | SPEC names the epic's features and stories | `docs/SPEC.md` | "Electron app" section | Pass (read) |
-| `--write-settings-manifest` | `App.xaml.cs` | none in `UiHost/Program.cs` | **Fail** (read, M.LOGS-T130) |
+| `--write-settings-manifest` | `App.xaml.cs` | `UiHost/Program.cs`, before the builder | Pass (run): same printed path form, `settings.json` and manifest as the WPF Reader (M.LOGS-T130) |
 | Settings file and app id `MindAttic.Log.Reader` | `Services/ReaderSettings.cs` | the same file through `Reader.Core` | Pass (run) |
 | Unhandled errors are recorded | `%TEMP%\mindattic-log-reader-error.log` | MindAttic.Log store `MindAttic.Log.Reader` | Pass (run): renderer and backend errors are in the store |
 
