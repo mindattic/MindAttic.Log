@@ -1,5 +1,5 @@
 // The WPF Reader's behaviour (MindAttic.Log.Reader: wwwroot/app.js, MainWindow.xaml.cs), checked on the Electron Reader.
-// docs/electron/PARITY.md, "What checks each item", lists each item with the test here that covers it. Every log store
+// docs/electron/PARITY.md names the test here that covers each item, under "Checked by". Every log store
 // is made up in a temp folder and the settings are redirected there, so this machine's own logs are never opened.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -125,7 +125,8 @@ function makeStoreFile(appId: string, content: string): void {
 // ---- Starting the app ----
 
 /** Folders for one Reader. Windows gives .NET the profile's own folder whatever LOCALAPPDATA says, so the whole profile
- * moves: Main and the UiHost then agree on where the discovery file is, and nothing of this machine is read. */
+ * moves: Main and the UiHost then agree on where the discovery file is, and nothing of this machine is read.
+ * The kit's launcher sets MINDATTIC_VAULT_ROAMING_ROOT to `roaming`, which Main and the UiHost use for stores and settings. */
 function makeFolders(): AppFolders {
   const root = mkdtempSync(join(tmpdir(), "logreader-e2e-"));
   const made = {
