@@ -11,6 +11,7 @@
     "release": "mindattic-electron release",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
+    "test:e2e": "npm run build && dotnet build ../MindAttic.Log.Reader.UiHost && playwright test",
     "format": "prettier --write .",
     "contract": "mindattic-contract contract.ts --out ../MindAttic.Log.Reader.UiHost/Contract"
   },
