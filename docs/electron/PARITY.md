@@ -7,9 +7,9 @@ ticket: M.LOGS-T115
 
 One line for each item in the stories of epic M.LOGS-T85: the old source, the Electron counterpart, the result.
 
-**Verdict, 2026-12-23: not at parity. The WPF Reader stays.** Two items fail (Escape on the detail pane,
-`--write-settings-manifest`), the Electron app has no e2e specs, and `docs/electron/CONTRACT.md` is
-missing. The owner's note on M.LOGS-T115 makes every item passing a condition of deleting the WPF version.
+**Verdict, 2026-12-23: not at parity. The WPF Reader stays.** At the check, two items failed (Escape on the detail pane,
+since fixed by M.LOGS-T131, and `--write-settings-manifest`), the Electron app had no e2e specs, and
+`docs/electron/CONTRACT.md` was missing. The owner's note on M.LOGS-T115 makes every item passing a condition of deleting the WPF version.
 
 ## How it was checked
 
@@ -82,7 +82,7 @@ WPF sources are under `MindAttic.Log.Reader/`, Electron sources under `src/MindA
 | Clicking an issue searches its sample message | `app.js` | `Issues.tsx` | Pass (run): for a multi-line message WPF finds 0 rows and Electron finds them |
 | Clicking a row opens its JSON (`detailPane`, `detailContent`) | `app.js` `showDetail` | `Logs/Detail.tsx` | Pass (run): 480 px wide, beside the grid instead of over it |
 | `btnCloseDetail` | `index.html` | `Detail.tsx` | Pass (run) |
-| Escape closes the detail | none | none | **Fail** against the story's acceptance (run, M.LOGS-T131) |
+| Escape closes the detail | none | `Detail.tsx` | Fixed after the check (built, not run; M.LOGS-T131): an open dropdown, menu or date picker takes Escape first |
 
 ## Build, release and switch (M.LOGS-T111, T114, T116)
 
