@@ -236,6 +236,88 @@ public class LogQueryServiceTests
         }
     }
 
+    private async Task<(IReadOnlyList<LogEntry> Entries, List<LogStoreFailure> Failures)> QueryWithFailures()
+    {
+        var failures = new List<LogStoreFailure>();
+        return (await service.QueryAsync(source, new LogFilter(), onFailure: failures.Add), failures);
+    }
+
+    [Test]
+    public async Task QueryAsync_Reports_A_Missing_File()
+    {
+        SqliteConnection.ClearAllPools();
+        File.Delete(dbPath);
+
+        var (_, failures) = await QueryWithFailures();
+
+        Assert.That(failures.Select(f => (f.Source, f.Label)), Is.EqualTo(new[] { (source.Key, dbPath) }));
+    }
+
+    [Test]
+    public async Task QueryAsync_Reports_A_Locked_Database()
+    {
+        InsertRow(DateTime.UtcNow);
+        using var locker = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = dbPath }.ToString());
+        locker.Open();
+        using var begin = locker.CreateCommand();
+        begin.CommandText = "BEGIN EXCLUSIVE;";
+        begin.ExecuteNonQuery();
+
+        var (entries, failures) = await QueryWithFailures();
+
+        Assert.That(entries, Is.Empty);
+        Assert.That(failures, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public async Task QueryAsync_Reports_Nothing_For_An_Empty_Store()
+    {
+        var (entries, failures) = await QueryWithFailures();
+        Assert.That(entries, Is.Empty);
+        Assert.That(failures, Is.Empty);
+
+        SqliteConnection.ClearAllPools();
+        File.WriteAllBytes(dbPath, []); // a zero-length file is an empty SQLite database
+
+        (entries, failures) = await QueryWithFailures();
+        Assert.That(entries, Is.Empty);
+        Assert.That(failures, Is.Empty);
+    }
+
+    [Test]
+    public async Task SearchAsync_Returns_The_Readable_Stores_Rows_And_Names_The_Unreadable_One()
+    {
+        InsertRow(DateTime.UtcNow, message: "still here");
+        var brokenPath = dbPath + ".broken.db";
+        File.WriteAllBytes(brokenPath, "not a sqlite database"u8.ToArray());
+        try
+        {
+            var broken = new LogSource { AppId = "Broken", Path = brokenPath };
+            var failures = new List<LogStoreFailure>();
+
+            var entries = await service.SearchAsync([broken, source], new LogFilter(), onFailure: failures.Add);
+
+            Assert.That(entries.Select(e => e.Message), Is.EqualTo(new[] { "still here" }));
+            Assert.That(failures.Select(f => f.Source), Is.EqualTo(new[] { "Broken" }));
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            File.Delete(brokenPath);
+        }
+    }
+
+    [Test]
+    public void Discover_Reports_A_Bad_Connection_String_Without_Echoing_It()
+    {
+        var failures = new List<LogStoreFailure>();
+
+        new SqlServerLogStoreReader().Discover(new ReaderSettings { SqlServerDatabases = "nonsense hunter2=hunter2" }, failures.Add);
+
+        Assert.That(failures, Has.Count.EqualTo(1));
+        Assert.That(failures[0].ToString(), Does.Not.Contain("hunter2"));
+    }
+
     [Test]
     public async Task QueryAsync_Opens_The_Database_ReadOnly_And_Never_Writes_To_It()
     {
