@@ -102,6 +102,7 @@ The page posts `{ action, ... }` with `window.chrome.webview.postMessage` (`app.
 `App.xaml.cs` (Vault files, `ReaderSettings`, `ReaderSettingsStore`, `LogQueryService`), and both hosts run the
 page's calls through `MindAttic.Log.Reader.Core/Services/ReaderSession.cs`, which holds what the WPF code-behind
 did: the key-to-source map, `LastAppId`, and one source or every source plus `LogIssues.Group`.
+The methods, params, results and errors are listed in [electron/CONTRACT.md](electron/CONTRACT.md).
 
 | Method or path | UiHost |
 |---|---|
