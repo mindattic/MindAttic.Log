@@ -3,7 +3,7 @@ import { Button, FormRow, NumberBox, Select, Textbox } from "@mindattic/electron
 import "./logs.css";
 
 export interface FilterValues {
-  /** Local time as typed, e.g. "2026-12-19 08:00"; empty is no bound. */
+  /** Local time from the picker, e.g. "2026-12-19T08:00"; empty is no bound. */
   readonly since: string;
   readonly until: string;
   /** "" is any level, else a LogSeverity number. */
@@ -31,9 +31,10 @@ const LEVEL_OPTIONS = [
   ...LEVEL_NAMES.map((name, level) => ({ value: String(level), label: name })),
 ];
 
-const TIME_PLACEHOLDER = "yyyy-mm-dd hh:mm";
+/** The browser's calendar and time picker, as the WPF page had; the kit's Textbox passes it through but does not type it. */
+const TIME_INPUT = "datetime-local" as "text";
 
-/** A typed local time as ISO 8601 UTC; null when empty, undefined when it is not a time. */
+/** A local time as ISO 8601 UTC; null when empty, undefined when it is not a time. */
 export function toUtc(text: string): string | null | undefined {
   const trimmed = text.trim();
   if (!trimmed) return null;
@@ -63,7 +64,7 @@ export function FilterBar({ value, onChange, onQuery, busy, status, error }: Fil
     <section id="filters" className="logs-bar">
       <FormRow label="Since" controlId="fSince" error={toUtc(value.since) === undefined ? "Not a time" : undefined}>
         <Textbox
-          placeholder={TIME_PLACEHOLDER}
+          type={TIME_INPUT}
           value={value.since}
           onValueChange={(since) => {
             set({ since });
@@ -73,7 +74,7 @@ export function FilterBar({ value, onChange, onQuery, busy, status, error }: Fil
       </FormRow>
       <FormRow label="Until" controlId="fUntil" error={toUtc(value.until) === undefined ? "Not a time" : undefined}>
         <Textbox
-          placeholder={TIME_PLACEHOLDER}
+          type={TIME_INPUT}
           value={value.until}
           onValueChange={(until) => {
             set({ until });

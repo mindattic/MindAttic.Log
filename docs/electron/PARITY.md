@@ -7,8 +7,8 @@ ticket: M.LOGS-T115
 
 One line for each item in the stories of epic M.LOGS-T85: the old source, the Electron counterpart, the result.
 
-**Verdict, 2026-12-23: not at parity. The WPF Reader stays.** Three items fail (Escape on the detail pane, the
-calendar picker, `--write-settings-manifest`), the Electron app has no e2e specs, and `docs/electron/CONTRACT.md` is
+**Verdict, 2026-12-23: not at parity. The WPF Reader stays.** Two items fail (Escape on the detail pane,
+`--write-settings-manifest`), the Electron app has no e2e specs, and `docs/electron/CONTRACT.md` is
 missing. The owner's note on M.LOGS-T115 makes every item passing a condition of deleting the WPF version.
 
 ## How it was checked
@@ -57,8 +57,8 @@ WPF sources are under `MindAttic.Log.Reader/`, Electron sources under `src/MindA
 | `appSelect`, choosing an app queries it | `wwwroot/index.html`, `app.js` `selectApp` | `Logs/LogsPage.tsx` `Select` | Pass (run) |
 | Last app viewed is selected again at start, without querying | `app.js` `onSettings` | `LogsPage.tsx` | Pass (run) |
 | `sourceLabel` | `app.js` | `LogsPage.tsx` | Pass (run) |
-| `fSince`, `fUntil` filter the rows | `datetime-local` inputs | text `yyyy-mm-dd hh:mm`, `Logs/FilterBar.tsx` | Pass (run): same rows |
-| `fSince`, `fUntil` calendar and time picker | `datetime-local` inputs | none | **Fail** (run, M.LOGS-T132) |
+| `fSince`, `fUntil` filter the rows | `datetime-local` inputs | `datetime-local` inputs, `Logs/FilterBar.tsx` | Pass (run): same rows |
+| `fSince`, `fUntil` calendar and time picker | `datetime-local` inputs | the same native picker, `Logs/FilterBar.tsx` | Pass (read, M.LOGS-T132) |
 | A bad time | the input cannot hold one | "Not a time" under the box and in the status | Pass (run) |
 | `fLevel` (any), Verbose to Fatal | `index.html` | `FilterBar.tsx` | Pass (run) |
 | `fApplication` | `index.html` | `FilterBar.tsx` | Pass (run), with a match and with none |
