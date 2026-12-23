@@ -62,7 +62,7 @@ public partial class MainWindow : Window
                 case "ready":
                     // M.LOGS-T73: the page gets keys and labels, never a LogSource (whose Path is a
                     // SQL Server connection string) nor the settings holding those strings.
-                    await PostAsync("onApps", await Task.Run(session.ListApps));
+                    await PostAsync("onApps", await Task.Run(() => session.ListApps()));
                     await PostAsync("onSettings", session.Settings());
                     break;
 

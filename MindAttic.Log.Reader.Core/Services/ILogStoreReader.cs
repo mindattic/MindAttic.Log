@@ -13,11 +13,13 @@ public interface ILogStoreReader
     string Store { get; }
 
     /// <summary>Every app with logs in this kind of store. A database that can't be reached contributes
-    /// no apps; anything else that fails (a bucket that can't be listed) may throw, and
-    /// <see cref="LogQueryService.DiscoverApps"/> skips this reader and logs it (M.LOGS-T72).</summary>
-    IReadOnlyList<LogSource> Discover(ReaderSettings settings);
+    /// no apps and is reported to <paramref name="onFailure"/>; anything else that fails (a bucket that can't be
+    /// listed) may throw, and <see cref="LogQueryService.DiscoverApps"/> skips this reader and reports it (M.LOGS-T72).</summary>
+    IReadOnlyList<LogSource> Discover(ReaderSettings settings, Action<LogStoreFailure> onFailure);
 
-    /// <summary>The newest entries of <paramref name="source"/> matching <paramref name="filter"/>;
-    /// empty when the store is missing, unreachable or not a MindAttic.Log store.</summary>
-    Task<IReadOnlyList<LogEntry>> QueryAsync(LogSource source, LogFilter filter, CancellationToken cancel = default);
+    /// <summary>The newest entries of <paramref name="source"/> matching <paramref name="filter"/>.
+    /// A store that is missing, unreachable, damaged or not a MindAttic.Log store never throws: the rows read before it
+    /// failed come back and <paramref name="onFailure"/> gets the reason (M.LOGS-T136). When <paramref name="cancel"/>
+    /// stops a search that was under way, the rows read so far are the answer, not a failure.</summary>
+    Task<IReadOnlyList<LogEntry>> QueryAsync(LogSource source, LogFilter filter, Action<string> onFailure, CancellationToken cancel = default);
 }

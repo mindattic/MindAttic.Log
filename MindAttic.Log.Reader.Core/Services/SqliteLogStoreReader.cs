@@ -13,11 +13,15 @@ namespace MindAttic.Log.Reader.Services;
 /// MindAttic.Log/Sinks/MindAtticSqliteSink.cs).</summary>
 public sealed class SqliteLogStoreReader : ILogStoreReader
 {
+    /// <summary>How long a query waits on a locked database (a running query is not limited by it). The default, 30 s, is
+    /// as long as the Electron page waits for an answer, so one locked store cost every other store's rows (M.LOGS-T136).</summary>
+    private const int LockedSeconds = 5;
+
     public string Store => SqliteLogStore.StoreName;
 
     /// <summary>Every app with a database under Vault's <c>Logging</c> bucket
     /// (<c>%APPDATA%\MindAttic\Logging\&lt;appId&gt;\MindAttic.Log.db</c>).</summary>
-    public IReadOnlyList<LogSource> Discover(ReaderSettings settings)
+    public IReadOnlyList<LogSource> Discover(ReaderSettings settings, Action<LogStoreFailure> onFailure)
     {
         var bucket = VaultPaths.RoamingBucket(VaultPaths.LoggingBucket);
         if (!Directory.Exists(bucket)) return [];
@@ -33,14 +37,20 @@ public sealed class SqliteLogStoreReader : ILogStoreReader
         return sources;
     }
 
-    public async Task<IReadOnlyList<LogEntry>> QueryAsync(LogSource source, LogFilter filter, CancellationToken cancel = default)
+    public async Task<IReadOnlyList<LogEntry>> QueryAsync(LogSource source, LogFilter filter, Action<string> onFailure, CancellationToken cancel = default)
     {
-        if (!File.Exists(source.Path)) return [];
+        var file = new FileInfo(source.Path);
+        if (!file.Exists)
+        {
+            onFailure("The log file is missing or can't be opened.");
+            return [];
+        }
 
         var connectionString = new SqliteConnectionStringBuilder
         {
             DataSource = source.Path,
             Mode = SqliteOpenMode.ReadOnly,
+            DefaultTimeout = LockedSeconds,
         }.ToString();
 
         await using var connection = new SqliteConnection(connectionString);
@@ -69,8 +79,17 @@ public sealed class SqliteLogStoreReader : ILogStoreReader
             while (await reader.ReadAsync(cancel)) results.Add(LogRows.Read(reader));
             return results;
         }
-        catch (Exception) when (cancel.IsCancellationRequested) { return results; } // out of time: the newest matches read so far
-        catch (SqliteException) { return []; } // e.g. not a MindAttic.Log database — skip quietly
+        // Out of time: the newest matches read so far. Any other error is the store's own, even past the deadline
+        // (a locked database is only given up on after SQLite's busy timeout).
+        catch (Exception ex) when (cancel.IsCancellationRequested
+            && ex is OperationCanceledException or SqliteException { SqliteErrorCode: SQLitePCL.raw.SQLITE_INTERRUPT }) { return results; }
+        // A zero-length file is a valid SQLite database nothing was ever logged to: empty, not unreadable.
+        catch (SqliteException) when (file.Length == 0) { return results; }
+        catch (Exception ex) // e.g. locked, damaged or not a MindAttic.Log database
+        {
+            onFailure(ex.Message);
+            return results;
+        }
     }
 
     private static (string Where, List<(string Name, object Value)> Parameters) BuildWhere(LogFilter filter)

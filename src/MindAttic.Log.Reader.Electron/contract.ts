@@ -10,6 +10,13 @@ const source = t.object({
   label: t.string().describe("Where the logs live, without credentials."),
 });
 
+/** A log store that could not be read, or only in part (LogStoreFailure, M.LOGS-T136). */
+const failure = t.object({
+  source: t.string().describe("The source key, or the kind of store when its apps could not be listed."),
+  label: t.string().describe("Where the logs live, without credentials."),
+  message: t.string().describe("Why it could not be read."),
+});
+
 /** The filter bar (LogFilter). */
 const filter = t.object({
   sinceUtc: t.optional(t.nullable(t.string().describe("ISO 8601 UTC time."))),
@@ -48,8 +55,9 @@ const issue = t.object({
 
 /**
  * The one contract both sides are typed by: the renderer's host hooks and the UiHost's methods. Each method replaces
- * a WebView2 message of MindAttic.Log.Reader (docs/ELECTRON-PORT.md); an unknown source or a failed query is the
- * call's error (was onError).
+ * a WebView2 message of MindAttic.Log.Reader (docs/ELECTRON-PORT.md); an unknown source or a bad
+ * time is the call's error (was onError). A store that cannot be read is not: it is named in the result's failures,
+ * beside what the other stores answered.
  */
 export default defineContract({
   name: "MindAtticLogReader",
@@ -57,7 +65,7 @@ export default defineContract({
   methods: {
     "logreader.apps.list": {
       params: t.object({}),
-      result: t.object({ sources: t.array(source) }),
+      result: t.object({ sources: t.array(source), failures: t.array(failure) }),
       description: "Every app in every log store, '(every app)' first when there is any (was ready, then onApps).",
     },
     "logreader.app.select": {
@@ -67,7 +75,7 @@ export default defineContract({
     },
     "logreader.logs.query": {
       params: t.object({ sourceKey: t.string().describe("A source key from apps.list, or '*'."), filter }),
-      result: t.object({ entries: t.array(entry), issues: t.array(issue) }),
+      result: t.object({ entries: t.array(entry), issues: t.array(issue), failures: t.array(failure) }),
       description: "The entries the filter keeps in one source or every source, and their errors grouped (was query, then onResults and onIssues).",
     },
   },

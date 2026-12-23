@@ -10,10 +10,10 @@ public sealed class ReaderSession(LogQueryService queryService, ReaderSettingsSt
     private IReadOnlyDictionary<string, LogSource> sourcesByKey = new Dictionary<string, LogSource>();
 
     /// <summary>Every app in every store as the page sees it, '(every app)' first; remembers the keys for
-    /// <see cref="QueryAsync"/>.</summary>
-    public IReadOnlyList<ReaderPage.Source> ListApps()
+    /// <see cref="QueryAsync"/>. A store whose apps can't be listed is reported to <paramref name="onFailure"/>.</summary>
+    public IReadOnlyList<ReaderPage.Source> ListApps(Action<LogStoreFailure>? onFailure = null)
     {
-        var (page, byKey) = ReaderPage.Project(queryService.DiscoverApps());
+        var (page, byKey) = ReaderPage.Project(queryService.DiscoverApps(onFailure));
         sourcesByKey = byKey;
         return page;
     }
@@ -29,10 +29,11 @@ public sealed class ReaderSession(LogQueryService queryService, ReaderSettingsSt
     }
 
     /// <summary>The entries the filter keeps in one source, or in every source for
-    /// <see cref="ReaderPage.EveryAppKey"/> (M.LOGS-T60), and their errors grouped into issues.</summary>
+    /// <see cref="ReaderPage.EveryAppKey"/> (M.LOGS-T60), and their errors grouped into issues. A source that can't be
+    /// read is reported to <paramref name="onFailure"/>; the others' entries still come back (M.LOGS-T136).</summary>
     /// <exception cref="InvalidOperationException">The key is not one <see cref="ListApps"/> gave.</exception>
     public async Task<(IReadOnlyList<LogEntry> Entries, IReadOnlyList<LogIssue> Issues)> QueryAsync(
-        string key, LogFilter filter, CancellationToken cancel = default)
+        string key, LogFilter filter, CancellationToken cancel = default, Action<LogStoreFailure>? onFailure = null)
     {
         var known = sourcesByKey;
         LogSource? source = null;
@@ -40,8 +41,8 @@ public sealed class ReaderSession(LogQueryService queryService, ReaderSettingsSt
             throw new InvalidOperationException($"Unknown source '{key}'.");
 
         var entries = source is null
-            ? await queryService.SearchAsync(known.Values, filter, cancel)
-            : await queryService.QueryAsync(source, filter, cancel);
+            ? await queryService.SearchAsync(known.Values, filter, cancel, onFailure)
+            : await queryService.QueryAsync(source, filter, cancel, onFailure);
         return (entries, LogIssues.Group(entries));
     }
 }

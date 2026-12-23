@@ -58,7 +58,7 @@ WPF sources are under `MindAttic.Log.Reader/`, Electron sources under `src/MindA
 | Last app viewed is selected again at start, without querying | `app.js` `onSettings` | `LogsPage.tsx` | Pass (run) |
 | `sourceLabel` | `app.js` | `LogsPage.tsx` | Pass (run) |
 | `fSince`, `fUntil` filter the rows | `datetime-local` inputs | `datetime-local` inputs, `Logs/FilterBar.tsx` | Pass (run): same rows |
-| `fSince`, `fUntil` calendar and time picker | `datetime-local` inputs | the same native picker, `Logs/FilterBar.tsx` | Pass (read, M.LOGS-T132) |
+| `fSince`, `fUntil` calendar and time picker | `datetime-local` inputs | the same native picker, `Logs/FilterBar.tsx` | Pass (run, M.LOGS-T132) |
 | A bad time | the input cannot hold one | "Not a time" under the box and in the status | Pass (run) |
 | `fLevel` (any), Verbose to Fatal | `index.html` | `FilterBar.tsx` | Pass (run) |
 | `fApplication` | `index.html` | `FilterBar.tsx` | Pass (run), with a match and with none |
@@ -82,7 +82,8 @@ WPF sources are under `MindAttic.Log.Reader/`, Electron sources under `src/MindA
 | Clicking an issue searches its sample message | `app.js` | `Issues.tsx` | Pass (run): for a multi-line message WPF finds 0 rows and Electron finds them |
 | Clicking a row opens its JSON (`detailPane`, `detailContent`) | `app.js` `showDetail` | `Logs/Detail.tsx` | Pass (run): 480 px wide, beside the grid instead of over it |
 | `btnCloseDetail` | `index.html` | `Detail.tsx` | Pass (run) |
-| Escape closes the detail | none | `Detail.tsx` | Fixed after the check (built, not run; M.LOGS-T131): an open dropdown, menu or date picker takes Escape first |
+| Escape closes the detail | none | `Detail.tsx` | Pass (run after the check, M.LOGS-T131): with the date picker open, the first Escape closes only the picker, the second the detail |
+| A store that cannot be read | no rows, no error | `Logs/Failures.tsx` names it and why, beside the readable stores' rows | Pass (run, M.LOGS-T136): better than WPF, which still shows nothing |
 
 ## Build, release and switch (M.LOGS-T111, T114, T116)
 

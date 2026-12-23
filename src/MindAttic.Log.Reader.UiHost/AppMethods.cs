@@ -7,13 +7,15 @@ using MindAttic.Log.Reader.Services;
 namespace MindAttic.Log.Reader.UiHost;
 
 /// <summary>The contract's methods (contract.ts in the Electron app) over <see cref="ReaderSession"/>; an unknown
-/// source or a failed query is the call's error (the WPF reader posted onError).</summary>
+/// source or a bad time is the call's error (the WPF reader posted onError); a store that can't be read is in the result's failures.</summary>
 public sealed class AppMethods(ReaderSession session, SettingsStatePublisher settingsState) : IMindAtticLogReaderMethods
 {
     public async Task<LogreaderAppsListResult> LogreaderAppsListAsync(LogreaderAppsListParams parameters, CancellationToken cancellationToken)
     {
-        var sources = await Task.Run(session.ListApps, cancellationToken);
-        return new LogreaderAppsListResult(sources.Select(s => new LogreaderAppsListResultSourcesItem(s.Key, s.Store, s.AppId, s.Label)).ToList());
+        var failures = new List<LogStoreFailure>();
+        var sources = await Task.Run(() => session.ListApps(failures.Add), cancellationToken);
+        return new LogreaderAppsListResult(sources.Select(s => new LogreaderAppsListResultSourcesItem(s.Key, s.Store, s.AppId, s.Label)).ToList(),
+            failures.Select(ToFailure).ToList());
     }
 
     public Task<LogreaderAppSelectResult> LogreaderAppSelectAsync(LogreaderAppSelectParams parameters, CancellationToken cancellationToken)
@@ -27,14 +29,19 @@ public sealed class AppMethods(ReaderSession session, SettingsStatePublisher set
     {
         try
         {
-            var (entries, issues) = await session.QueryAsync(parameters.SourceKey, ToFilter(parameters.Filter), cancellationToken);
-            return new LogreaderLogsQueryResult(entries.Select(ToEntry).ToList(), issues.Select(ToIssue).ToList());
+            var failures = new List<LogStoreFailure>();
+            var (entries, issues) = await session.QueryAsync(parameters.SourceKey, ToFilter(parameters.Filter), cancellationToken, failures.Add);
+            return new LogreaderLogsQueryResult(entries.Select(ToEntry).ToList(), issues.Select(ToIssue).ToList(),
+                failures.Select(ToFailure).ToList());
         }
         catch (Exception ex) when (ex is InvalidOperationException or FormatException)
         {
             throw new HostMethodException(JsonRpcErrorCodes.InvalidParams, ex.Message);
         }
     }
+
+    // The generator names the shape both results share after the first method that uses it.
+    private static LogreaderAppsListResultFailuresItem ToFailure(LogStoreFailure f) => new(f.Source, f.Label, f.Message);
 
     private static LogFilter ToFilter(LogreaderLogsQueryParamsFilter? filter)
     {

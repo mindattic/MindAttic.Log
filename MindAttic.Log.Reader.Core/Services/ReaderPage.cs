@@ -27,11 +27,7 @@ public static class ReaderPage
         foreach (var source in sources)
         {
             if (!byKey.TryAdd(source.Key, source)) continue;
-            // A SQLite source's Path is a local file under the Logging bucket, safe to show; a source
-            // of any other store is described only by its Label.
-            var label = source.Label
-                ?? (string.Equals(source.Store, Stores.SqliteLogStore.StoreName, StringComparison.OrdinalIgnoreCase) ? source.Path : source.Store);
-            page.Add(new Source(source.Key, source.Store, source.AppId, label));
+            page.Add(new Source(source.Key, source.Store, source.AppId, source.DisplayLabel));
         }
         if (page.Count > 0)
             page.Insert(0, new Source(EveryAppKey, "all", "(every app)", $"{page.Count} app logs in every store"));

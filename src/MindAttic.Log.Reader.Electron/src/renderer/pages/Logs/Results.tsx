@@ -48,11 +48,13 @@ const COLUMNS: readonly DataGridColumn<LogEntry>[] = [
 export interface ResultsProps {
   readonly entries: readonly LogEntry[];
   readonly loading: boolean;
+  /** A queried store could not be read, so no rows does not mean no logs. */
+  readonly incomplete: boolean;
   readonly onOpen: (entry: LogEntry) => void;
 }
 
 /** The results grid (wwwroot/index.html table#grid): a clicked row opens its detail. */
-export function Results({ entries, loading, onOpen }: ResultsProps) {
+export function Results({ entries, loading, incomplete, onOpen }: ResultsProps) {
   const keys = useMemo(() => new Map(entries.map((row, index) => [row, `${String(row.id)}-${String(index)}`])), [entries]);
   return (
     <DataGrid
@@ -71,7 +73,7 @@ export function Results({ entries, loading, onOpen }: ResultsProps) {
       onActivate={onOpen}
       persistKey="logreader-columns-grid"
       label="Log entries"
-      emptyText={loading ? "Querying..." : "No rows"}
+      emptyText={loading ? "Querying..." : incomplete ? "No rows that could be read" : "No rows"}
     />
   );
 }

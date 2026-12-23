@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { FormRow, Select, useConnectionState } from "@mindattic/electron-react";
 import { host } from "../../host";
 import { Detail } from "./Detail";
+import { Failures } from "./Failures";
 import { DEFAULT_FILTER, FilterBar, toUtc, type FilterValues } from "./FilterBar";
 import { Issues } from "./Issues";
 import { Results, type LogEntry } from "./Results";
@@ -80,6 +81,7 @@ export function LogsPage() {
 
   const source = sources?.find((s) => s.key === key);
   const failure = problem ?? (apps.error ?? selectApp.error ?? logs.error)?.message;
+  const failures = [...(apps.data?.failures ?? []), ...(logs.data?.failures ?? [])];
   const status = failure
     ? `Error: ${failure}`
     : !connected
@@ -116,6 +118,7 @@ export function LogsPage() {
         status={status}
         error={failure !== undefined}
       />
+      <Failures failures={failures} />
       <Issues
         issues={logs.data?.issues ?? []}
         onSearch={(issue) => {
@@ -125,7 +128,12 @@ export function LogsPage() {
         }}
       />
       <main className="logs-main">
-        <Results entries={logs.data?.entries ?? []} loading={logs.loading} onOpen={setDetail} />
+        <Results
+          entries={logs.data?.entries ?? []}
+          loading={logs.loading}
+          incomplete={(logs.data?.failures.length ?? 0) > 0}
+          onOpen={setDetail}
+        />
         {detail && (
           <Detail
             entry={detail}

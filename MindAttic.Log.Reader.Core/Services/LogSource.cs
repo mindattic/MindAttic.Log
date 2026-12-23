@@ -17,6 +17,11 @@ public sealed class LogSource
     /// <summary>What the Reader shows for where the logs live; <see cref="Path"/> when unset.</summary>
     public string? Label { get; init; }
 
+    /// <summary>Where the logs live, safe to show: a SQLite source's <see cref="Path"/> is a local file; any other
+    /// store's may hold credentials, so without a <see cref="Label"/> only the store is named.</summary>
+    public string DisplayLabel => Label
+        ?? (string.Equals(Store, SqliteLogStore.StoreName, StringComparison.OrdinalIgnoreCase) ? Path : Store);
+
     /// <summary>Tells apart the same app logged to more than one store; a SQLite source keeps its
     /// bare <see cref="AppId"/> so a saved <see cref="ReaderSettings.LastAppId"/> still matches.</summary>
     public string Key => string.Equals(Store, SqliteLogStore.StoreName, StringComparison.OrdinalIgnoreCase)

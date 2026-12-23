@@ -41,6 +41,20 @@ body,
   color: var(--ma-bad);
 }
 
+.logs-failures {
+  flex: 0 0 auto;
+  max-height: 20vh;
+  overflow: auto;
+  padding-bottom: var(--ma-space-2);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.logs-failures ul {
+  margin: 0;
+  padding-left: var(--ma-space-4);
+}
+
 .logs-issues {
   display: flex;
   flex-direction: column;

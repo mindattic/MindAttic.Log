@@ -242,7 +242,8 @@ does). `LogQueryService` is the only thing that touches storage, and it does so 
 
 `DiscoverApps()` merges every reader's `LogSource`s (one app in one store) and drives the app switcher in
 `wwwroot/`; a reader whose listing throws is skipped and logged, and a SQL Server database that is down
-contributes no apps (M.LOGS-T72). The page never sees a connection string: `MindAttic.Log.Reader.Core/Services/ReaderPage.cs`
+contributes no apps (M.LOGS-T72). Both, and any store a query can't read, are reported as a `LogStoreFailure`, which the
+Electron page shows by name beside the readable stores' rows (M.LOGS-T136); the WPF page doesn't show them. The page never sees a connection string: `MindAttic.Log.Reader.Core/Services/ReaderPage.cs`
 sends it only a key, store, app id and label, and the host looks the source up by key (M.LOGS-T73).
 `MainWindow` is the JS↔C# bridge (`WebMessageReceived` in, `ExecuteScriptAsync` out), exactly the
 pattern Automata.App and KdpPublish already use.

@@ -42,10 +42,37 @@
               ],
               "additionalProperties": false
             }
+          },
+          "failures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "description": "The source key, or the kind of store when its apps could not be listed."
+                },
+                "label": {
+                  "type": "string",
+                  "description": "Where the logs live, without credentials."
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Why it could not be read."
+                }
+              },
+              "required": [
+                "source",
+                "label",
+                "message"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
-          "sources"
+          "sources",
+          "failures"
         ],
         "additionalProperties": false
       }
@@ -310,11 +337,38 @@
               ],
               "additionalProperties": false
             }
+          },
+          "failures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "description": "The source key, or the kind of store when its apps could not be listed."
+                },
+                "label": {
+                  "type": "string",
+                  "description": "Where the logs live, without credentials."
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Why it could not be read."
+                }
+              },
+              "required": [
+                "source",
+                "label",
+                "message"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
           "entries",
-          "issues"
+          "issues",
+          "failures"
         ],
         "additionalProperties": false
       }

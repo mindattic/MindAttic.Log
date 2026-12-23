@@ -20,8 +20,17 @@ public sealed record LogreaderAppsListResultSourcesItem(
     [property: JsonPropertyName("appId")] string AppId,
     [property: JsonPropertyName("label")] string Label);
 
+/// <param name="Source">The source key, or the kind of store when its apps could not be listed.</param>
+/// <param name="Label">Where the logs live, without credentials.</param>
+/// <param name="Message">Why it could not be read.</param>
+public sealed record LogreaderAppsListResultFailuresItem(
+    [property: JsonPropertyName("source")] string Source,
+    [property: JsonPropertyName("label")] string Label,
+    [property: JsonPropertyName("message")] string Message);
+
 public sealed record LogreaderAppsListResult(
-    [property: JsonPropertyName("sources")] IReadOnlyList<LogreaderAppsListResultSourcesItem> Sources);
+    [property: JsonPropertyName("sources")] IReadOnlyList<LogreaderAppsListResultSourcesItem> Sources,
+    [property: JsonPropertyName("failures")] IReadOnlyList<LogreaderAppsListResultFailuresItem> Failures);
 
 /// <param name="Key">A source key from apps.list.</param>
 public sealed record LogreaderAppSelectParams(
@@ -72,7 +81,8 @@ public sealed record LogreaderLogsQueryResultIssuesItem(
 
 public sealed record LogreaderLogsQueryResult(
     [property: JsonPropertyName("entries")] IReadOnlyList<LogreaderLogsQueryResultEntriesItem> Entries,
-    [property: JsonPropertyName("issues")] IReadOnlyList<LogreaderLogsQueryResultIssuesItem> Issues);
+    [property: JsonPropertyName("issues")] IReadOnlyList<LogreaderLogsQueryResultIssuesItem> Issues,
+    [property: JsonPropertyName("failures")] IReadOnlyList<LogreaderAppsListResultFailuresItem> Failures);
 
 public sealed record LogreaderSettingsState(
     [property: JsonPropertyName("lastAppId")] string? LastAppId);

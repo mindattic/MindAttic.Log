@@ -15,16 +15,17 @@ public sealed class SqlServerLogStoreReader : ILogStoreReader
 {
     public string Store => SqlServerLogStore.StoreName;
 
-    public IReadOnlyList<LogSource> Discover(ReaderSettings settings)
+    public IReadOnlyList<LogSource> Discover(ReaderSettings settings, Action<LogStoreFailure> onFailure)
     {
         var sources = new List<LogSource>();
         foreach (var configured in ConnectionStrings(settings))
         {
+            var label = "a connection string in the SQL Server log databases setting"; // never the string itself: it may hold a password
             try
             {
                 var builder = new SqlConnectionStringBuilder(configured);
                 if (string.IsNullOrWhiteSpace(builder.InitialCatalog)) builder.InitialCatalog = MindAtticSqlServerSink.DefaultDatabase;
-                var label = $"{builder.DataSource}/{builder.InitialCatalog}";
+                label = $"{builder.DataSource}/{builder.InitialCatalog}";
 
                 using var connection = new SqlConnection(builder.ConnectionString);
                 connection.Open();
@@ -39,19 +40,22 @@ public sealed class SqlServerLogStoreReader : ILogStoreReader
             }
             catch (Exception ex) when (ex is SqlException or ArgumentException or InvalidOperationException)
             {
-                // A database that is down, unreachable or badly configured just contributes no apps.
+                // A database that is down, unreachable or badly configured contributes no apps.
+                onFailure(new LogStoreFailure(Store, label, Reason(ex)));
             }
         }
         return sources;
     }
 
-    public async Task<IReadOnlyList<LogEntry>> QueryAsync(LogSource source, LogFilter filter, CancellationToken cancel = default)
+    public async Task<IReadOnlyList<LogEntry>> QueryAsync(LogSource source, LogFilter filter, Action<string> onFailure, CancellationToken cancel = default)
     {
         var results = new List<LogEntry>();
+        var connected = false;
         try
         {
             await using var connection = new SqlConnection(source.Path);
             await connection.OpenAsync(cancel);
+            connected = true;
 
             await using var command = connection.CreateCommand();
             var where = BuildWhere(filter, command.Parameters);
@@ -68,12 +72,16 @@ public sealed class SqlServerLogStoreReader : ILogStoreReader
             while (await reader.ReadAsync(cancel)) results.Add(LogRows.Read(reader));
             return results;
         }
-        catch (Exception) when (cancel.IsCancellationRequested) { return results; } // out of time: the newest matches read so far
-        catch (Exception ex) when (ex is SqlException or ArgumentException or InvalidOperationException)
+        catch (Exception) when (connected && cancel.IsCancellationRequested) { return results; } // out of time: the newest matches read so far
+        catch (Exception ex) // unreachable server or not a MindAttic.Log database
         {
-            return []; // unreachable server or not a MindAttic.Log database — skip quietly
+            onFailure(cancel.IsCancellationRequested ? "The server did not answer in time." : Reason(ex));
+            return results;
         }
     }
+
+    /// <summary>Why a database failed. A malformed connection string's own error quotes parts of the string, so it is replaced.</summary>
+    private static string Reason(Exception ex) => ex is ArgumentException ? "The connection string is not valid." : ex.Message;
 
     /// <summary>One connection string per non-blank line of <see cref="ReaderSettings.SqlServerDatabases"/>.</summary>
     private static IEnumerable<string> ConnectionStrings(ReaderSettings settings) =>

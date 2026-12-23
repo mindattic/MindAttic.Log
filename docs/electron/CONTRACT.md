@@ -20,9 +20,9 @@ frame is `session.hello` with that token. In the Electron app, Main adds the tok
 
 | Method | Params | Result |
 |---|---|---|
-| `logreader.apps.list` | `{}` | `{ sources: Source[] }` |
+| `logreader.apps.list` | `{}` | `{ sources: Source[], failures: Failure[] }` |
 | `logreader.app.select` | `{ key }` | `{}` |
-| `logreader.logs.query` | `{ sourceKey, filter }` | `{ entries: Entry[], issues: Issue[] }` |
+| `logreader.logs.query` | `{ sourceKey, filter }` | `{ entries: Entry[], issues: Issue[], failures: Failure[] }` |
 
 ### `logreader.apps.list`
 
@@ -30,6 +30,10 @@ Every app in every log store. When there is any, the first is "(every app)", key
 
 `Source`: `{ key, store, appId, label }`. `key` is what the other methods take. `label` says where the logs live,
 without credentials (for a SQLite store, the database file's path). A connection string is never sent.
+
+`Failure`: `{ source, label, message }`: a store that could not be read, where it lives (never a connection string) and
+why. Here `failures` holds the stores whose apps could not be listed (`source` is the kind of store, `sqlite` or
+`sqlserver`): a SQL Server database that is unreachable or badly configured, or a Logging folder that cannot be listed.
 
 ### `logreader.app.select`
 
@@ -62,7 +66,10 @@ correlationId, machineName }`; `category`, `messageTemplate`, `exception`, `prop
 Fatal entries grouped by shape (message template, or message, plus the exception's first line), most frequent first.
 
 Errors: an unknown `sourceKey` or an unreadable time is `-32602` (invalid params). A store that cannot be read
-(unreachable, or not a MindAttic.Log database) is not an error: it contributes no rows.
+(missing, locked, damaged, unreachable, or not a MindAttic.Log database) does not fail the call: `failures` names it
+(`source` is its key), beside the entries of every store that could be read. A damaged store can have both a failure and
+the entries read before it failed. A readable store with no matching entries has no failure, and neither has a search
+that `SearchSecondsPerApp` cut short.
 
 ## State
 
